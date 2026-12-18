@@ -28,6 +28,22 @@ func _ready() -> void:
 func _build_chassis() -> void:
 	_make_box("Technic chassis", Vector3(0, 0.48, 0), Vector3(1.65, 0.42, 1.35), Color("#dfe5df"))
 	_make_box("Battery hub", Vector3(0, 0.78, 0.18), Vector3(0.78, 0.2, 0.72), Color("#d64d3f"))
+	# High-visibility locator so the robot is easy to spot on the full field.
+	_make_box("Robot beacon mast", Vector3(0, 1.02, 0.12), Vector3(0.12, 0.34, 0.12), Color("#f2d34f"))
+	var beacon := MeshInstance3D.new()
+	beacon.name = "Robot beacon"
+	var beacon_mesh := SphereMesh.new()
+	beacon_mesh.radius = 0.19
+	beacon_mesh.height = 0.38
+	beacon.mesh = beacon_mesh
+	beacon.position = Vector3(0, 1.25, 0.12)
+	var beacon_material := StandardMaterial3D.new()
+	beacon_material.albedo_color = Color("#fff06a")
+	beacon_material.emission_enabled = true
+	beacon_material.emission = Color("#ffe34d")
+	beacon_material.emission_energy_multiplier = 2.2
+	beacon.material_override = beacon_material
+	add_child(beacon)
 	_make_box("Front bumper", Vector3(0, 0.36, -0.8), Vector3(1.55, 0.18, 0.16), Color("#8b999c"))
 	_make_box("Rear bumper", Vector3(0, 0.36, 0.78), Vector3(1.55, 0.18, 0.16), Color("#8b999c"))
 	for x in [-0.48, 0.48]:
