@@ -188,8 +188,8 @@ func _build_hud() -> void:
 	_add_button(controls, "Захват / отпустить  [F]", _grab_release)
 	_add_button(controls, "Выдвинуть захват  [R]", func(): _adjust_reach(0.22))
 	_add_button(controls, "Убрать захват  [T]", func(): _adjust_reach(-0.22))
-	_add_button(controls, "Поднять манипулятор [C]", func(): _adjust_lift(-0.12))
-	_add_button(controls, "Опустить манипулятор [V]", func(): _adjust_lift(0.12))
+	_add_button(controls, "Поднять манипулятор [C]", func(): _adjust_lift(0.12))
+	_add_button(controls, "Опустить манипулятор [V]", func(): _adjust_lift(-0.12))
 	_add_button(controls, "Турбо-моторы", _toggle_turbo)
 
 	var timer_row := HBoxContainer.new()
@@ -307,9 +307,9 @@ func _input(event: InputEvent) -> void:
 			KEY_T:
 				_adjust_reach(-0.22)
 			KEY_C:
-				_adjust_lift(-0.12)
-			KEY_V:
 				_adjust_lift(0.12)
+			KEY_V:
+				_adjust_lift(-0.12)
 			KEY_SPACE:
 				robot.velocity.x = 0.0
 				robot.velocity.z = 0.0
