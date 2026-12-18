@@ -2,71 +2,190 @@ extends CharacterBody3D
 
 var drive_input := Vector2.ZERO
 var turbo_enabled := false
-var god_mode := true
-var speed := 4.2
-var turn_speed := 2.2
-var beam_material: StandardMaterial3D
+var speed := 4.0
+var turn_speed := 2.15
+var arm_extension := 0.35
+var arm_lift := 0.0
+var carried_item: RigidBody3D
+var arm_pivot: Node3D
+var claw_socket: Marker3D
+var left_jaw: MeshInstance3D
+var right_jaw: MeshInstance3D
+var beam_count := 0
 
 func _ready() -> void:
-	_make_box(Vector3(0,0.48,0), Vector3(1.65,0.48,1.3), Color("#e6e9dd"))
-	_make_box(Vector3(0,0.78,0), Vector3(0.95,0.16,0.8), Color("#d64d3f"))
-	for side in [-1.0,1.0]:
-		for z in [-0.43,0.43]:
-			var wheel := MeshInstance3D.new()
-			var mesh := CylinderMesh.new()
-			mesh.top_radius = 0.29
-			mesh.bottom_radius = 0.29
-			mesh.height = 0.2
-			wheel.mesh = mesh
-			wheel.rotation.z = PI/2
-			wheel.position = Vector3(side*0.88,0.3,z)
-			var material := StandardMaterial3D.new()
-			material.albedo_color = Color("#202729")
-			material.roughness = 0.7
-			wheel.material_override = material
-			add_child(wheel)
-	_make_box(Vector3(0,1.12,0.32), Vector3(0.18,0.7,0.18), Color("#9acb54"))
-	_make_box(Vector3(0,1.48,0.53), Vector3(0.9,0.13,0.16), Color("#8b999c"))
+	_build_chassis()
+	_build_wheels()
+	_build_arm()
 	var collision := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
-	shape.size = Vector3(1.8,1.0,1.5)
+	shape.size = Vector3(1.85, 0.92, 1.55)
 	collision.shape = shape
-	collision.position.y = 0.55
+	collision.position.y = 0.5
 	add_child(collision)
 
+func _build_chassis() -> void:
+	_make_box("Technic chassis", Vector3(0, 0.48, 0), Vector3(1.65, 0.42, 1.35), Color("#dfe5df"))
+	_make_box("Battery hub", Vector3(0, 0.78, 0.18), Vector3(0.78, 0.2, 0.72), Color("#d64d3f"))
+	_make_box("Front bumper", Vector3(0, 0.36, -0.8), Vector3(1.55, 0.18, 0.16), Color("#8b999c"))
+	_make_box("Rear bumper", Vector3(0, 0.36, 0.78), Vector3(1.55, 0.18, 0.16), Color("#8b999c"))
+	for x in [-0.48, 0.48]:
+		for z in [-0.34, 0.34]:
+			_make_box("Technic cross beam", Vector3(x, 0.72, z), Vector3(0.12, 0.12, 0.92), Color("#a6b2b0"))
+
+func _build_wheels() -> void:
+	for side in [-1.0, 1.0]:
+		var wheel := MeshInstance3D.new()
+		var mesh := CylinderMesh.new()
+		mesh.top_radius = 0.34
+		mesh.bottom_radius = 0.34
+		mesh.height = 0.22
+		wheel.mesh = mesh
+		wheel.rotation.z = PI / 2.0
+		wheel.position = Vector3(side * 0.91, 0.31, 0)
+		var material := StandardMaterial3D.new()
+		material.albedo_color = Color("#202729")
+		material.roughness = 0.76
+		wheel.material_override = material
+		add_child(wheel)
+		var hub := MeshInstance3D.new()
+		var hub_mesh := CylinderMesh.new()
+		hub_mesh.top_radius = 0.13
+		hub_mesh.bottom_radius = 0.13
+		hub_mesh.height = 0.24
+		hub.mesh = hub_mesh
+		hub.rotation.z = PI / 2.0
+		hub.position = Vector3(side * 0.92, 0.31, 0)
+		var hub_mat := StandardMaterial3D.new()
+		hub_mat.albedo_color = Color("#c5d0ce")
+		hub.material_override = hub_mat
+		add_child(hub)
+
+func _build_arm() -> void:
+	arm_pivot = Node3D.new()
+	arm_pivot.name = "FrontManipulator"
+	arm_pivot.position = Vector3(0, 0.82, -0.72)
+	add_child(arm_pivot)
+	_make_box("Arm support", Vector3(0, 0.1, -0.1), Vector3(0.16, 0.24, 0.48), Color("#8c9b9a"), arm_pivot)
+	_make_box("Reach beam", Vector3(0, 0.0, -0.46), Vector3(0.18, 0.16, 0.88), Color("#d64d3f"), arm_pivot)
+	_make_box("Cross axle", Vector3(0, -0.02, -0.9), Vector3(0.62, 0.13, 0.13), Color("#8b999c"), arm_pivot)
+	claw_socket = Marker3D.new()
+	claw_socket.name = "ClawSocket"
+	claw_socket.position = Vector3(0, -0.02, -1.02 - arm_extension)
+	arm_pivot.add_child(claw_socket)
+	left_jaw = _make_box("Left claw", Vector3(-0.24, -0.04, -1.04 - arm_extension), Vector3(0.12, 0.16, 0.5), Color("#e6c34a"), arm_pivot)
+	right_jaw = _make_box("Right claw", Vector3(0.24, -0.04, -1.04 - arm_extension), Vector3(0.12, 0.16, 0.5), Color("#e6c34a"), arm_pivot)
+	_make_box("Claw crossbar", Vector3(0, -0.04, -1.24 - arm_extension), Vector3(0.56, 0.12, 0.12), Color("#8b999c"), arm_pivot)
+	_update_arm_geometry()
+
 func _physics_process(delta: float) -> void:
-	var multiplier := 3.0 if turbo_enabled else 1.0
-	var direction := -global_transform.basis.z
-	velocity.x = direction.x * drive_input.y * speed * multiplier
-	velocity.z = direction.z * drive_input.y * speed * multiplier
+	var multiplier := 1.65 if turbo_enabled else 1.0
+	var forward := -global_transform.basis.z
+	var target_velocity := forward * drive_input.y * speed * multiplier
+	velocity.x = move_toward(velocity.x, target_velocity.x, 13.0 * delta)
+	velocity.z = move_toward(velocity.z, target_velocity.z, 13.0 * delta)
 	rotate_y(-drive_input.x * turn_speed * delta)
 	if not is_on_floor():
 		velocity.y -= 18.0 * delta
 	else:
-		velocity.y = -0.2
+		velocity.y = -0.18
 	move_and_slide()
 
-func add_technic_beam(index: int) -> void:
-	var beam := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(0.18,0.16,1.2)
-	beam.mesh = mesh
-	beam.position = Vector3(0,1.0 + float(index%4)*0.18,0)
-	beam.rotation.y = float(index)*0.62
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color("#8c9999") if index%2 == 0 else Color("#c84e42")
-	material.metallic = 0.25
-	beam.material_override = material
-	add_child(beam)
+func _update_arm_geometry() -> void:
+	if not is_instance_valid(claw_socket):
+		return
+	claw_socket.position.z = -1.02 - arm_extension
+	left_jaw.position = Vector3(-0.24, -0.04, -1.04 - arm_extension)
+	right_jaw.position = Vector3(0.24, -0.04, -1.04 - arm_extension)
+	for node in arm_pivot.get_children():
+		if node is MeshInstance3D and node.name == "Claw crossbar":
+			node.position.z = -1.24 - arm_extension
+	arm_pivot.rotation.x = arm_lift
 
-func _make_box(pos: Vector3, size: Vector3, color: Color) -> void:
+func adjust_reach(amount: float) -> void:
+	arm_extension = clamp(arm_extension + amount, 0.0, 1.15)
+	_update_arm_geometry()
+
+func adjust_lift(amount: float) -> void:
+	arm_lift = clamp(arm_lift + amount, -0.55, 0.5)
+	_update_arm_geometry()
+
+func grab_or_release() -> String:
+	if is_instance_valid(carried_item):
+		var released := carried_item
+		var world := get_tree().current_scene
+		released.reparent(world, true)
+		released.global_position = claw_socket.global_position + (-global_transform.basis.z * 0.28)
+		released.collision_layer = 1
+		released.collision_mask = 1
+		released.freeze = false
+		released.linear_velocity = Vector3.ZERO
+		released.angular_velocity = Vector3.ZERO
+		released.apply_central_impulse(-global_transform.basis.z * 0.22 + Vector3.UP * 0.05)
+		carried_item = null
+		_set_claw_open(true)
+		return "Груз отпущен. Доставь его в зелёную зону."
+	var nearest: RigidBody3D
+	var nearest_distance := 2.25
+	var forward := -global_transform.basis.z
+	for candidate in get_tree().get_nodes_in_group("mission_item"):
+		if not candidate is RigidBody3D:
+			continue
+		var distance: float = claw_socket.global_position.distance_to(candidate.global_position)
+		var direction := (candidate.global_position - global_position).normalized()
+		if distance < nearest_distance and forward.dot(direction) > 0.35:
+			nearest = candidate
+			nearest_distance = distance
+	if not is_instance_valid(nearest):
+		return "Подъедь ближе и направь захват на объект."
+	carried_item = nearest
+	carried_item.freeze = true
+	carried_item.linear_velocity = Vector3.ZERO
+	carried_item.angular_velocity = Vector3.ZERO
+	carried_item.collision_layer = 0
+	carried_item.collision_mask = 0
+	carried_item.reparent(claw_socket, false)
+	carried_item.transform = Transform3D.IDENTITY
+	carried_item.position = Vector3(0, 0, -0.18)
+	carried_item.rotation = Vector3.ZERO
+	_set_claw_open(false)
+	return "Захват сработал: " + carried_item.name
+
+func _set_claw_open(opened: bool) -> void:
+	if not is_instance_valid(left_jaw) or not is_instance_valid(right_jaw):
+		return
+	var gap := 0.24 if opened else 0.13
+	left_jaw.position.x = -gap
+	right_jaw.position.x = gap
+
+func reset_cargo() -> void:
+	if is_instance_valid(carried_item):
+		var item := carried_item
+		item.reparent(get_tree().current_scene, true)
+		item.collision_layer = 1
+		item.collision_mask = 1
+		item.freeze = false
+		carried_item = null
+		_set_claw_open(true)
+
+func add_technic_beam(index: int) -> void:
+	beam_count += 1
+	var beam := _make_box("Builder beam " + str(index), Vector3(0, 1.05 + float(index % 4) * 0.15, 0.1), Vector3(0.14, 0.14, 1.0), Color("#8c9999"))
+	beam.rotation.y = float(index) * 0.62
+
+func _make_box(label: String, pos: Vector3, size: Vector3, color: Color, parent: Node = null) -> MeshInstance3D:
 	var mesh := BoxMesh.new()
 	mesh.size = size
 	var part := MeshInstance3D.new()
+	part.name = label
 	part.mesh = mesh
 	part.position = pos
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
-	material.roughness = 0.48
+	material.roughness = 0.52
 	part.material_override = material
-	add_child(part)
+	if parent == null:
+		add_child(part)
+	else:
+		parent.add_child(part)
+	return part
