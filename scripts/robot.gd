@@ -142,6 +142,9 @@ func grab_or_release() -> String:
 			nearest = candidate
 			nearest_distance = distance
 	if not is_instance_valid(nearest):
+		for push_target in get_tree().get_nodes_in_group("push_object"):
+			if claw_socket.global_position.distance_to(push_target.global_position) < 3.5:
+				return "Эта модель рассчитана на толкание: подведи передний бампер и сдвинь элемент в зелёную зону."
 		return "Подъедь ближе и направь захват на объект."
 	carried_item = nearest
 	carried_item.freeze = true
