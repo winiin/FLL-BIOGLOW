@@ -267,7 +267,7 @@ func _teleport_to_mission() -> void:
 
 func _add_ground_collision() -> void:
     var body := StaticBody3D.new()
-    body.position = Vector3(0,-0.9,0)
+    body.position = Vector3(0,-0.15,0)
     var collision := CollisionShape3D.new()
     var shape := BoxShape3D.new()
     shape.size = Vector3(38,0.2,30)
