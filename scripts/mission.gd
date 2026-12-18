@@ -137,43 +137,43 @@ func _build_item() -> void:
 	mesh.material_override = material
 	match mission_index:
 		0, 9:
-			var shape := BoxShape3D.new()
-			shape.size = Vector3(0.78, 0.34, 0.42)
-			shape_node.shape = shape
-			var box := BoxMesh.new()
-			box.size = Vector3(0.74, 0.3, 0.38)
-			mesh.mesh = box
+			var rail_shape := BoxShape3D.new()
+			rail_shape.size = Vector3(0.78, 0.34, 0.42)
+			shape_node.shape = rail_shape
+			var rail_mesh := BoxMesh.new()
+			rail_mesh.size = Vector3(0.74, 0.3, 0.38)
+			mesh.mesh = rail_mesh
 		1, 5, 7:
-			var shape := SphereShape3D.new()
-			shape.radius = 0.31
-			shape_node.shape = shape
-			var sphere := SphereMesh.new()
-			mesh.mesh = sphere
+			var sample_shape := SphereShape3D.new()
+			sample_shape.radius = 0.31
+			shape_node.shape = sample_shape
+			var sample_mesh := SphereMesh.new()
+			mesh.mesh = sample_mesh
 			mesh.scale = Vector3(0.62, 0.62, 0.62)
 		2, 10, 11:
-			var shape := BoxShape3D.new()
-			shape.size = Vector3(0.62, 0.52, 0.62)
-			shape_node.shape = shape
-			var box := BoxMesh.new()
-			box.size = Vector3(0.58, 0.48, 0.58)
-			mesh.mesh = box
+			var tray_shape := BoxShape3D.new()
+			tray_shape.size = Vector3(0.62, 0.52, 0.62)
+			shape_node.shape = tray_shape
+			var tray_mesh := BoxMesh.new()
+			tray_mesh.size = Vector3(0.58, 0.48, 0.58)
+			mesh.mesh = tray_mesh
 		3, 6:
-			var shape := BoxShape3D.new()
-			shape.size = Vector3(0.72, 0.28, 0.38)
-			shape_node.shape = shape
-			var leaf := SphereMesh.new()
-			mesh.mesh = leaf
+			var leaf_shape := BoxShape3D.new()
+			leaf_shape.size = Vector3(0.72, 0.28, 0.38)
+			shape_node.shape = leaf_shape
+			var leaf_mesh := SphereMesh.new()
+			mesh.mesh = leaf_mesh
 			mesh.scale = Vector3(0.85, 0.25, 0.45)
 		4, 8:
-			var shape := CylinderShape3D.new()
-			shape.radius = 0.25
-			shape.height = 0.48
-			shape_node.shape = shape
-			var marker := CylinderMesh.new()
-			marker.top_radius = 0.24
-			marker.bottom_radius = 0.24
-			marker.height = 0.45
-			mesh.mesh = marker
+			var marker_shape := CylinderShape3D.new()
+			marker_shape.radius = 0.25
+			marker_shape.height = 0.48
+			shape_node.shape = marker_shape
+			var marker_mesh := CylinderMesh.new()
+			marker_mesh.top_radius = 0.24
+			marker_mesh.bottom_radius = 0.24
+			marker_mesh.height = 0.45
+			mesh.mesh = marker_mesh
 	shape_node.position.y = 0.0
 	item.add_child(shape_node)
 	item.add_child(mesh)
