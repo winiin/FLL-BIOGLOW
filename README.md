@@ -1,38 +1,44 @@
-# FLL BIOGLOW — Realistic Robotics Simulator
+# FLL BIOGLOW — Godot 4 Robotics Simulator
 
-A standalone Godot 4 project inspired by the FLL BIOGLOW season and the user's field/model references.
+A 3D browser/desktop training game inspired by the BIOGLOW field map and the LEGO mission-model reference photos supplied by the user.
 
-## Project goals
-- Hybrid presentation: detailed LEGO-like robotics on a stylized, atmospheric biological field.
-- Desktop and browser targets.
-- Drivable robot, orbit camera, mission stations, training score, and sandbox assists.
-- Modular path toward a Technic builder, physics-driven mechanisms, and block programming.
+## Core concept
 
-## Run locally
-1. Install Godot 4.3 or newer.
-2. Clone this repository.
-3. Import `project.godot` in Godot.
-4. Press F6/F5 to run the main scene.
+- A forest-and-river challenge field with a research district, base area, and 12 mission stations arranged to follow the supplied field map.
+- Twelve distinct LEGO-style mission models inspired by the supplied reference images: rail mechanism, growth loop, nursery gate, leaf spreader, pollinator markers, tree habitat, vine route, branch restoration, yellow wheel, branch lever, sapling nursery, and growing bed.
+- A drivable Technic-style robot with a front manipulator.
+- Physical mission flow: drive to a model, extend/lift the arm, grab a movable cargo object, carry it, and release it inside the green delivery zone. The game awards training points only when the correct object enters its mission's delivery zone.
+- Score, mission progress, and a 2:30 practice timer.
 
 ## Controls
-- WASD / arrow keys: drive
-- Q / E: rotate
-- Space: brake
-- Drag mouse: orbit camera
-- Mouse wheel: zoom
-- HUD: switch mission, record training completion, add prototype Technic beams, enable sandbox powers
 
-## Targets
-- **Desktop:** export from Godot for Windows, Linux, or macOS using the Godot editor and platform export templates.
-- **Web:** configure the Web export preset and export to `web/index.html`. Godot web builds require WebAssembly and the matching export templates; GitHub Pages hosts the resulting static build but does not compile the Godot project itself.
+- **W / S** — drive forward / reverse
+- **A / D** — steer
+- **F** — grab / release the nearest mission object
+- **R / T** — extend / retract the manipulator
+- **C / V** — raise / lower the manipulator
+- **Space** — brake
+- **Mouse drag** — orbit camera
+- **Mouse wheel** — zoom
+- HUD buttons provide the same robot controls.
 
-## Important
-This is a playable early prototype, not an official FIRST LEGO League scoring tool. Mission names and training points are illustrative. Verify actual challenge models, rules, and scoring against the official season materials. The current field and mechanisms are procedural placeholders and should be replaced/refined against the supplied reference photos during production.
+## Run locally
 
-## Roadmap
-1. Exact field geometry from reference photos and dimensions.
-2. Rigidbody-based drivetrain and articulated mechanisms.
-3. Snap-grid Technic part editor with connectors and collision shapes.
-4. Mission-specific success conditions based on model states.
-5. Visual block programming and autonomous runs.
-6. Multiplayer co-op and desktop/web release pipeline.
+1. Install Godot 4.3 or newer.
+2. Clone this repository.
+3. Open `project.godot` in Godot.
+4. Press F6/F5 to run the main scene.
+
+## Browser version
+
+The GitHub Actions workflow exports the project for Godot Web and deploys it to GitHub Pages:
+
+https://winiin.github.io/FLL-BIOGLOW/
+
+## Scoring note
+
+The displayed points are **training points**, not official FIRST LEGO League points. The 12 model descriptions are based on the supplied visual references, but exact official mission names, rules, and scoring values must be checked against the current season's official challenge guide. This simulator does not claim to be an official scoring system.
+
+## Current scope
+
+This rebuild adds physical pickup/delivery interactions, collision-based mission completion, and a real score counter. It is still a training prototype: the robot arm is a simplified interactive manipulator, not a full LEGO SPIKE hardware simulation. Multiplayer, block-based autonomous programming, and a fully editable Technic CAD-style builder remain future work.
