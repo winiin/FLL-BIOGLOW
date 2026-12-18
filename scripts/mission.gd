@@ -212,7 +212,12 @@ func _build_item() -> void:
 func _build_goal() -> void:
 	goal_area = Area3D.new()
 	goal_area.name = "DeliveryZone"
-	goal_area.position = Vector3(1.85, 0.55, -0.55)
+	var goal_offset := Vector3(1.85, 0.13, -0.55)
+	if mission_index in [3, 4, 5, 6, 7, 8]:
+		goal_offset = Vector3(0.0, 0.13, 1.85)
+	elif mission_index == 11:
+		goal_offset = Vector3(-1.85, 0.13, -0.55)
+	goal_area.position = goal_offset
 	goal_area.collision_layer = 0
 	goal_area.collision_mask = 1
 	var shape := CollisionShape3D.new()
@@ -235,7 +240,7 @@ func _build_goal() -> void:
 	material.emission_energy_multiplier = 1.0
 	goal_ring.material_override = material
 	add_child(goal_ring)
-	_make_box("Delivery arrow", Vector3(1.0, 0.55, -0.1), Vector3(0.55, 0.08, 0.12), Color("#a8e76a"))
+	_make_box("Delivery arrow", Vector3(goal_offset.x * 0.55, 0.16, goal_offset.z * 0.55), Vector3(0.55, 0.08, 0.12), Color("#a8e76a"))
 
 func _on_goal_body_entered(body: Node3D) -> void:
 	if completed or body != item:
