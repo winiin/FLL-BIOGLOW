@@ -98,7 +98,12 @@ func _update_arm_geometry() -> void:
 	left_jaw.position = Vector3(-0.24, -0.04, -1.04 - arm_extension)
 	right_jaw.position = Vector3(0.24, -0.04, -1.04 - arm_extension)
 	for node in arm_pivot.get_children():
-		if node is MeshInstance3D and node.name == "Claw crossbar":
+		if node is MeshInstance3D and node.name == "Reach beam":
+			node.position.z = -0.46 - arm_extension * 0.5
+			node.scale.z = (0.88 + arm_extension) / 0.88
+		elif node is MeshInstance3D and node.name == "Cross axle":
+			node.position.z = -0.9 - arm_extension
+		elif node is MeshInstance3D and node.name == "Claw crossbar":
 			node.position.z = -1.24 - arm_extension
 	arm_pivot.rotation.x = arm_lift
 
