@@ -70,7 +70,7 @@ func _ready() -> void:
 	_build_camera()
 	_build_hud()
 	_build_drive_overlay()
-	_camera_overview()
+	_camera_robot()
 	_select_mission(0)
 	set_process(true)
 
@@ -560,8 +560,8 @@ func _camera_robot() -> void:
 	if not is_instance_valid(robot):
 		return
 	camera_target = robot.global_position + Vector3(0, 0.7, 0)
-	orbit_distance = 16.0
-	orbit_pitch = 0.62
+	orbit_distance = 12.0
+	orbit_pitch = 0.55
 	_update_camera()
 
 func _update_camera() -> void:
