@@ -2,7 +2,7 @@ extends CharacterBody3D
 
 var drive_input := Vector2.ZERO
 var turbo_enabled := false
-var speed := 4.0
+var speed := 5.5
 var turn_speed := 2.15
 var arm_extension := 0.35
 var arm_lift := 0.0
@@ -82,11 +82,21 @@ func _build_arm() -> void:
 
 func _physics_process(delta: float) -> void:
 	var multiplier := 1.65 if turbo_enabled else 1.0
-	var forward := -global_transform.basis.z
-	var target_velocity := forward * drive_input.y * speed * multiplier
-	velocity.x = move_toward(velocity.x, target_velocity.x, 13.0 * delta)
-	velocity.z = move_toward(velocity.z, target_velocity.z, 13.0 * delta)
-	rotate_y(-drive_input.x * turn_speed * delta)
+	var turn := clampf(drive_input.x, -1.0, 1.0)
+	var throttle := clampf(drive_input.y, -1.0, 1.0)
+	if absf(throttle) > 0.01:
+		rotate_y(-turn * turn_speed * delta)
+		var forward := -global_transform.basis.z
+		var target_velocity := forward * throttle * speed * multiplier
+		velocity.x = move_toward(velocity.x, target_velocity.x, 22.0 * delta)
+		velocity.z = move_toward(velocity.z, target_velocity.z, 22.0 * delta)
+	elif absf(turn) > 0.01:
+		rotate_y(-turn * turn_speed * delta)
+		velocity.x = move_toward(velocity.x, 0.0, 22.0 * delta)
+		velocity.z = move_toward(velocity.z, 0.0, 22.0 * delta)
+	else:
+		velocity.x = move_toward(velocity.x, 0.0, 18.0 * delta)
+		velocity.z = move_toward(velocity.z, 0.0, 18.0 * delta)
 	if not is_on_floor():
 		velocity.y -= 18.0 * delta
 	else:
