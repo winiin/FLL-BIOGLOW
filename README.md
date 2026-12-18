@@ -1,20 +1,28 @@
 # FLL BIOGLOW — Godot 4 Robotics Simulator
 
-A 3D browser/desktop training game inspired by the BIOGLOW field map and the LEGO mission-model reference photos supplied by the user.
+A 3D browser/desktop training game rebuilt around the supplied BIOGLOW field map and LEGO mission-model reference photos.
 
-## Core concept
+## Original game concept retained
 
-- A forest-and-river challenge field with a research district, base area, and 12 mission stations arranged to follow the supplied field map.
-- Twelve distinct LEGO-style mission models inspired by the supplied reference images: rail mechanism, growth loop, nursery gate, leaf spreader, pollinator markers, tree habitat, vine route, branch restoration, yellow wheel, branch lever, sapling nursery, and growing bed.
-- A drivable Technic-style robot with a front manipulator.
-- Physical mission flow: drive to a model, extend/lift the arm, grab a movable cargo object, carry it, and release it inside the green delivery zone. The game awards training points only when the correct object enters its mission's delivery zone.
-- Score, mission progress, and a 2:30 practice timer.
+- **Training** — free practice.
+- **Time Attack** — 2:30 challenge timer.
+- **Strategy** — build a mission route and complete it in order.
+- **Adventure** — explore all 12 mission stations.
+- **Solo / Team** — one-player play or two-player turn-taking on the same device.
+- **Scoreboard** — current score, completed missions, and a locally saved best score.
+- **Mission map/list** — 12 stations arranged to follow the supplied numbered field map.
+
+## Physical robot missions
+
+The field includes a forest, river crossings, a research district, and 12 distinct LEGO-style model stations inspired by the supplied photos: rail mechanism, growth loop, nursery gate, leaf spreader, pollinator markers, tree habitat, vine route, branch restoration, yellow wheel, branch lever, sapling nursery, and growing bed.
+
+The robot has a front Technic-style manipulator. Most missions require it to drive to the model, extend/lift its arm, grab a movable object, carry it, and release it inside the green delivery zone. Four model interactions are push-only: the robot must use its chassis to move the gate, wheel/lever parts, or bed cover. The game awards points only when the mission object's physics body enters its delivery zone; there is no manual “complete mission” button.
 
 ## Controls
 
 - **W / S** — drive forward / reverse
 - **A / D** — steer
-- **F** — grab / release the nearest mission object
+- **F** — grab / release a movable object
 - **R / T** — extend / retract the manipulator
 - **C / V** — raise / lower the manipulator
 - **Space** — brake
@@ -31,14 +39,14 @@ A 3D browser/desktop training game inspired by the BIOGLOW field map and the LEG
 
 ## Browser version
 
-The GitHub Actions workflow exports the project for Godot Web and deploys it to GitHub Pages:
+GitHub Actions exports the project for Godot Web and deploys it to GitHub Pages:
 
 https://winiin.github.io/FLL-BIOGLOW/
 
 ## Scoring note
 
-The displayed points are **training points**, not official FIRST LEGO League points. The 12 model descriptions are based on the supplied visual references, but exact official mission names, rules, and scoring values must be checked against the current season's official challenge guide. This simulator does not claim to be an official scoring system.
+Displayed points are **training points**, not official FIRST LEGO League points. The model descriptions and positions are based on the supplied visual references, but exact official mission names, rules, and scoring values must be checked against the current season's official challenge guide. This simulator is not an official scoring system.
 
 ## Current scope
 
-This rebuild adds physical pickup/delivery interactions, collision-based mission completion, and a real score counter. It is still a training prototype: the robot arm is a simplified interactive manipulator, not a full LEGO SPIKE hardware simulation. Multiplayer, block-based autonomous programming, and a fully editable Technic CAD-style builder remain future work.
+This rebuild includes a drivable robot, articulated manipulator controls, pickup and push interactions, collision-based mission completion, score tracking, game modes, team turns, and route planning. It is still a training prototype: the arm is a simplified interactive manipulator rather than a full LEGO SPIKE hardware simulation. Multiplayer networking, block-based autonomous programming, and a fully editable Technic CAD-style builder remain future work.
