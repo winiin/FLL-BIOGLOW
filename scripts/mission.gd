@@ -153,13 +153,27 @@ func _build_item() -> void:
 			var sample_mesh := SphereMesh.new()
 			mesh.mesh = sample_mesh
 			mesh.scale = Vector3(0.62, 0.62, 0.62)
-		2, 10, 11:
-			var tray_shape := BoxShape3D.new()
-			tray_shape.size = Vector3(0.62, 0.52, 0.62)
-			shape_node.shape = tray_shape
-			var tray_mesh := BoxMesh.new()
-			tray_mesh.size = Vector3(0.58, 0.48, 0.58)
-			mesh.mesh = tray_mesh
+		2:
+			var gate_shape := BoxShape3D.new()
+			gate_shape.size = Vector3(0.82, 0.24, 0.34)
+			shape_node.shape = gate_shape
+			var gate_mesh := BoxMesh.new()
+			gate_mesh.size = Vector3(0.78, 0.2, 0.3)
+			mesh.mesh = gate_mesh
+		10:
+			var sapling_shape := BoxShape3D.new()
+			sapling_shape.size = Vector3(0.62, 0.52, 0.62)
+			shape_node.shape = sapling_shape
+			var sapling_mesh := BoxMesh.new()
+			sapling_mesh.size = Vector3(0.58, 0.48, 0.58)
+			mesh.mesh = sapling_mesh
+		11:
+			var cover_shape := BoxShape3D.new()
+			cover_shape.size = Vector3(0.95, 0.2, 0.48)
+			shape_node.shape = cover_shape
+			var cover_mesh := BoxMesh.new()
+			cover_mesh.size = Vector3(0.92, 0.17, 0.45)
+			mesh.mesh = cover_mesh
 		3, 6:
 			var leaf_shape := BoxShape3D.new()
 			leaf_shape.size = Vector3(0.72, 0.28, 0.38)
