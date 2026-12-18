@@ -380,7 +380,7 @@ func _reset_round() -> void:
 	score = 0
 	time_left = 150.0
 	timer_running = false
-	robot.global_position = Vector3(-13.0, 0.04, 9.2)
+	robot.global_position = Vector3(-13.0, 0.095, 9.2)
 	robot.rotation = Vector3.ZERO
 	robot.velocity = Vector3.ZERO
 	_select_mission(0)
