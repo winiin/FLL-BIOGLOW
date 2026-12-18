@@ -20,7 +20,8 @@ var timer_running := false
 var time_left := 150.0
 var orbit_angle := 0.65
 var orbit_pitch := 0.48
-var orbit_distance := 19.0
+var orbit_distance := 38.0
+var camera_target := Vector3.ZERO
 var dragging := false
 var last_mouse := Vector2.ZERO
 var beam_count := 0
@@ -69,6 +70,7 @@ func _ready() -> void:
 	_build_camera()
 	_build_hud()
 	_build_drive_overlay()
+	_camera_overview()
 	_select_mission(0)
 	set_process(true)
 
@@ -382,7 +384,7 @@ func _build_drive_overlay() -> void:
 	overlay_panel.anchor_top = 0.0
 	overlay_panel.offset_left = 16
 	overlay_panel.offset_top = 16
-	overlay_panel.custom_minimum_size = Vector2(210, 174)
+	overlay_panel.custom_minimum_size = Vector2(230, 244)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color("#091a14eF")
 	style.border_color = Color("#78965f")
@@ -413,6 +415,10 @@ func _build_drive_overlay() -> void:
 	_add_drive_button(pad, " ", "")
 	_add_drive_button(pad, "▼", "back")
 	_add_drive_button(pad, " ", "")
+	var camera_row := HBoxContainer.new()
+	column.add_child(camera_row)
+	_add_button(camera_row, "ОБЗОР КАРТЫ", _camera_overview)
+	_add_button(camera_row, "К РОБОТУ", _camera_robot)
 
 func _add_mode_button(parent: Control, caption: String, mode_name: String) -> void:
 	var button := Button.new()
@@ -511,9 +517,9 @@ func _input(event: InputEvent) -> void:
 			dragging = event.pressed and not over_hud
 			last_mouse = event.position
 		elif event.button_index == MOUSE_BUTTON_WHEEL_UP:
-			orbit_distance = maxf(8.0, orbit_distance - 1.0)
+			orbit_distance = maxf(20.0, orbit_distance - 1.5)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			orbit_distance = minf(38.0, orbit_distance + 1.0)
+			orbit_distance = minf(48.0, orbit_distance + 1.5)
 	elif event is InputEventMouseMotion and dragging:
 		var change: Vector2 = event.position - last_mouse
 		orbit_angle -= change.x * 0.009
@@ -540,13 +546,27 @@ func _input(event: InputEvent) -> void:
 				robot.velocity.x = 0.0
 				robot.velocity.z = 0.0
 
-func _update_camera() -> void:
-	if not is_instance_valid(camera) or not is_instance_valid(robot):
+func _camera_overview() -> void:
+	camera_target = Vector3.ZERO
+	orbit_distance = 38.0
+	orbit_angle = 0.62
+	orbit_pitch = 0.83
+	_update_camera()
+
+func _camera_robot() -> void:
+	if not is_instance_valid(robot):
 		return
-	var target := robot.global_position + Vector3(0, 0.9, 0)
+	camera_target = robot.global_position + Vector3(0, 0.7, 0)
+	orbit_distance = 16.0
+	orbit_pitch = 0.62
+	_update_camera()
+
+func _update_camera() -> void:
+	if not is_instance_valid(camera):
+		return
 	var offset := Vector3(sin(orbit_angle) * orbit_distance, orbit_distance * sin(orbit_pitch), cos(orbit_angle) * orbit_distance)
-	camera.global_position = target + offset
-	camera.look_at(target, Vector3.UP)
+	camera.global_position = camera_target + offset
+	camera.look_at(camera_target, Vector3.UP)
 
 func _select_mission(index: int) -> void:
 	selected_mission = posmod(index, MISSION_DATA.size())
