@@ -178,7 +178,7 @@ func _build_robot() -> void:
 	robot = RobotScript.new()
 	# Spawn just outside the red launch platform so the robot is not buried
 	# inside the platform mesh at the start of the round.
-	robot.position = Vector3(-10.7, 0.12, 9.2)
+	robot.position = Vector3(-9.8, 0.12, 9.2)
 	robot.name = "BIOGLOW_Robot"
 	add_child(robot)
 
@@ -651,10 +651,11 @@ func _reset_round() -> void:
 	current_turn = 1
 	time_left = 150.0
 	timer_running = false
-	robot.global_position = Vector3(-13.0, 0.095, 9.2)
+	robot.global_position = Vector3(-9.8, 0.12, 9.2)
 	robot.rotation = Vector3.ZERO
 	robot.velocity = Vector3.ZERO
 	_select_mission(0)
+	_camera_robot()
 	_refresh_route()
 	_update_turn_label()
 	status_label.text = "Раунд сброшен. Все 12 заданий снова доступны."
