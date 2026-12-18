@@ -39,6 +39,8 @@ var route_label: Label
 var mode_label: Label
 var mission_buttons: Array[Button] = []
 var drive_buttons: Dictionary = {"forward": false, "back": false, "left": false, "right": false}
+var drive_button_nodes: Dictionary = {}
+var hud_panel: PanelContainer
 
 const FIELD_WIDTH := 30.0
 const FIELD_DEPTH := 22.0
@@ -65,6 +67,7 @@ func _ready() -> void:
 	_build_robot()
 	_build_camera()
 	_build_hud()
+	_build_drive_overlay()
 	_select_mission(0)
 	set_process(true)
 
@@ -183,6 +186,7 @@ func _build_hud() -> void:
 	hud = CanvasLayer.new()
 	add_child(hud)
 	var panel := PanelContainer.new()
+	hud_panel = panel
 	var panel_style := StyleBoxFlat.new()
 	panel_style.bg_color = Color("#091a14eF")
 	panel_style.border_color = Color("#78965f")
@@ -348,19 +352,65 @@ func _add_drive_button(parent: Control, caption: String, direction: String) -> v
 	var button := Button.new()
 	button.text = caption
 	button.focus_mode = Control.FOCUS_NONE
-	button.custom_minimum_size = Vector2(92, 42)
-	button.focus_mode = Control.FOCUS_NONE
-	button.disabled = direction.is_empty()
+	button.custom_minimum_size = Vector2(54, 34)
 	if direction == "stop":
 		button.pressed.connect(func():
-			drive_buttons = {"forward": false, "back": false, "left": false, "right": false}
+			for key in drive_buttons.keys():
+				drive_buttons[key] = false
+			for key in drive_button_nodes.keys():
+				drive_button_nodes[key].button_pressed = false
+			robot.drive_input = Vector2.ZERO
 			robot.velocity.x = 0.0
 			robot.velocity.z = 0.0
 		)
+	elif direction.is_empty():
+		button.disabled = true
 	else:
-		button.button_down.connect(func(): drive_buttons[direction] = true)
-		button.button_up.connect(func(): drive_buttons[direction] = false)
+		button.toggle_mode = true
+		button.tooltip_text = "Нажми один раз, чтобы включить; повторно — выключить."
+		button.toggled.connect(func(enabled: bool):
+			drive_buttons[direction] = enabled
+		)
+		drive_button_nodes[direction] = button
 	parent.add_child(button)
+
+func _build_drive_overlay() -> void:
+	var overlay_panel := PanelContainer.new()
+	overlay_panel.anchor_left = 0.0
+	overlay_panel.anchor_top = 0.0
+	overlay_panel.offset_left = 16
+	overlay_panel.offset_top = 16
+	overlay_panel.custom_minimum_size = Vector2(210, 174)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("#091a14eF")
+	style.border_color = Color("#78965f")
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(14)
+	style.content_margin_left = 10
+	style.content_margin_right = 10
+	style.content_margin_top = 8
+	style.content_margin_bottom = 8
+	overlay_panel.add_theme_stylebox_override("panel", style)
+	hud.add_child(overlay_panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 5)
+	overlay_panel.add_child(column)
+	var heading := Label.new()
+	heading.text = "ROBOT DRIVE · нажми направление"
+	column.add_child(heading)
+	var pad := GridContainer.new()
+	pad.columns = 3
+	pad.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	column.add_child(pad)
+	_add_drive_button(pad, " ", "")
+	_add_drive_button(pad, "▲", "forward")
+	_add_drive_button(pad, " ", "")
+	_add_drive_button(pad, "◀", "left")
+	_add_drive_button(pad, "■ STOP", "stop")
+	_add_drive_button(pad, "▶", "right")
+	_add_drive_button(pad, " ", "")
+	_add_drive_button(pad, "▼", "back")
+	_add_drive_button(pad, " ", "")
 
 func _add_mode_button(parent: Control, caption: String, mode_name: String) -> void:
 	var button := Button.new()
@@ -455,16 +505,17 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT:
-			dragging = event.pressed
+			var over_hud := is_instance_valid(hud_panel) and hud_panel.get_global_rect().has_point(event.position)
+			dragging = event.pressed and not over_hud
 			last_mouse = event.position
 		elif event.button_index == MOUSE_BUTTON_WHEEL_UP:
-			orbit_distance = maxf(9.0, orbit_distance - 1.0)
+			orbit_distance = maxf(8.0, orbit_distance - 1.0)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			orbit_distance = minf(34.0, orbit_distance + 1.0)
+			orbit_distance = minf(38.0, orbit_distance + 1.0)
 	elif event is InputEventMouseMotion and dragging:
 		var change: Vector2 = event.position - last_mouse
-		orbit_angle -= change.x * 0.008
-		orbit_pitch = clampf(orbit_pitch - change.y * 0.006, 0.18, 1.0)
+		orbit_angle -= change.x * 0.009
+		orbit_pitch = clampf(orbit_pitch - change.y * 0.008, 0.16, 1.12)
 		last_mouse = event.position
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
@@ -479,6 +530,11 @@ func _input(event: InputEvent) -> void:
 			KEY_V:
 				_adjust_lift(-0.12)
 			KEY_SPACE:
+				for key in drive_buttons.keys():
+					drive_buttons[key] = false
+				for key in drive_button_nodes.keys():
+					drive_button_nodes[key].button_pressed = false
+				robot.drive_input = Vector2.ZERO
 				robot.velocity.x = 0.0
 				robot.velocity.z = 0.0
 
