@@ -31,12 +31,12 @@ func _build_platform() -> void:
 	add_child(body)
 	var shape := CollisionShape3D.new()
 	var box_shape := BoxShape3D.new()
-	box_shape.size = Vector3(2.8, 0.35, 2.5)
+	box_shape.size = Vector3(2.0, 0.35, 1.8)
 	shape.shape = box_shape
 	shape.position.y = 0.255
 	body.add_child(shape)
-	_make_box("Model plinth", Vector3(0, 0.18, 0), Vector3(2.8, 0.35, 2.5), Color("#7b8d7c"), body)
-	_make_box("Model top", Vector3(0, 0.39, 0), Vector3(2.55, 0.08, 2.25), Color("#c8d1b4"), body)
+	_make_box("Model plinth", Vector3(0, 0.18, 0), Vector3(2.0, 0.35, 1.8), Color("#7b8d7c"), body)
+	_make_box("Model top", Vector3(0, 0.39, 0), Vector3(1.82, 0.08, 1.62), Color("#c8d1b4"), body)
 
 func _build_model() -> void:
 	var green := Color("#4b9651")
