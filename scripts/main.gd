@@ -24,6 +24,20 @@ var orbit_distance := 19.0
 var dragging := false
 var last_mouse := Vector2.ZERO
 var beam_count := 0
+var best_score := 0
+var game_mode := "training"
+var route: Array[int] = []
+var route_running := false
+var team_mode := false
+var current_turn := 1
+var mode_buttons: Dictionary = {}
+var team_fields: HBoxContainer
+var player_one_input: LineEdit
+var player_two_input: LineEdit
+var turn_label: Label
+var route_label: Label
+var mode_label: Label
+var mission_buttons: Array[Button] = []
 
 const FIELD_WIDTH := 30.0
 const FIELD_DEPTH := 22.0
@@ -44,6 +58,7 @@ const MISSION_DATA := [
 ]
 
 func _ready() -> void:
+	_load_best_score()
 	_build_world()
 	_build_missions()
 	_build_robot()
@@ -146,12 +161,15 @@ func _build_hud() -> void:
 	hud = CanvasLayer.new()
 	add_child(hud)
 	var panel := PanelContainer.new()
-	panel.position = Vector2(16, 16)
-	panel.custom_minimum_size = Vector2(390, 0)
+	panel.position = Vector2(14, 14)
+	panel.custom_minimum_size = Vector2(370, 0)
 	hud.add_child(panel)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(350, 790)
+	panel.add_child(scroll)
 	var layout := VBoxContainer.new()
-	layout.add_theme_constant_override("separation", 7)
-	panel.add_child(layout)
+	layout.add_theme_constant_override("separation", 6)
+	scroll.add_child(layout)
 
 	var title := Label.new()
 	title.text = "BIOGLOW  /  ROBOT MISSION CONTROL"
@@ -165,16 +183,43 @@ func _build_hud() -> void:
 	layout.add_child(progress_label)
 	timer_label = Label.new()
 	layout.add_child(timer_label)
+	mode_label = Label.new()
+	layout.add_child(mode_label)
+
 	var separator := HSeparator.new()
 	layout.add_child(separator)
+	var modes_title := Label.new()
+	modes_title.text = "GAME MODES"
+	layout.add_child(modes_title)
+	var modes_row := GridContainer.new()
+	modes_row.columns = 2
+	layout.add_child(modes_row)
+	_add_mode_button(modes_row, "TRAINING", "training")
+	_add_mode_button(modes_row, "TIME ATTACK", "time")
+	_add_mode_button(modes_row, "STRATEGY", "strategy")
+	_add_mode_button(modes_row, "ADVENTURE", "adventure")
+
+	var mission_title_label := Label.new()
+	mission_title_label.text = "MISSIONS  /  01–12"
+	layout.add_child(mission_title_label)
+	var mission_grid := GridContainer.new()
+	mission_grid.columns = 4
+	layout.add_child(mission_grid)
+	for i in range(MISSION_DATA.size()):
+		var mission_button := Button.new()
+		mission_button.text = "%02d" % (i + 1)
+		mission_button.toggle_mode = true
+		mission_button.pressed.connect(_select_mission.bind(i))
+		mission_grid.add_child(mission_button)
+		mission_buttons.append(mission_button)
 
 	mission_label = Label.new()
 	mission_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	mission_label.custom_minimum_size = Vector2(360, 100)
+	mission_label.custom_minimum_size = Vector2(340, 100)
 	layout.add_child(mission_label)
 	status_label = Label.new()
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	status_label.custom_minimum_size = Vector2(360, 42)
+	status_label.custom_minimum_size = Vector2(340, 42)
 	layout.add_child(status_label)
 
 	var nav := HBoxContainer.new()
@@ -182,12 +227,49 @@ func _build_hud() -> void:
 	_add_button(nav, "← Миссия", func(): _select_mission(selected_mission - 1))
 	_add_button(nav, "Следующая →", func(): _select_mission(selected_mission + 1))
 
+	var route_title := Label.new()
+	route_title.text = "STRATEGY ROUTE"
+	layout.add_child(route_title)
+	route_label = Label.new()
+	route_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	layout.add_child(route_label)
+	var route_controls := GridContainer.new()
+	route_controls.columns = 2
+	layout.add_child(route_controls)
+	_add_button(route_controls, "＋ В маршрут", _add_to_route)
+	_add_button(route_controls, "▶ Старт маршрута", _start_route)
+	_add_button(route_controls, "Очистить маршрут", _clear_route)
+
+	var team_title := Label.new()
+	team_title.text = "PLAYER MODE"
+	layout.add_child(team_title)
+	var team_row := HBoxContainer.new()
+	layout.add_child(team_row)
+	_add_button(team_row, "SOLO", func(): _set_team_mode(false))
+	_add_button(team_row, "TEAM", func(): _set_team_mode(true))
+	_add_button(team_row, "Следующий ход", _next_turn)
+	team_fields = HBoxContainer.new()
+	layout.add_child(team_fields)
+	player_one_input = LineEdit.new()
+	player_one_input.text = "Игрок 1"
+	player_one_input.placeholder_text = "Игрок 1"
+	team_fields.add_child(player_one_input)
+	player_two_input = LineEdit.new()
+	player_two_input.text = "Игрок 2"
+	player_two_input.placeholder_text = "Игрок 2"
+	team_fields.add_child(player_two_input)
+	turn_label = Label.new()
+	layout.add_child(turn_label)
+
+	var controls_title := Label.new()
+	controls_title.text = "ROBOT CONTROLS"
+	layout.add_child(controls_title)
 	var controls := GridContainer.new()
 	controls.columns = 2
 	layout.add_child(controls)
-	_add_button(controls, "Захват / отпустить  [F]", _grab_release)
-	_add_button(controls, "Выдвинуть захват  [R]", func(): _adjust_reach(0.22))
-	_add_button(controls, "Убрать захват  [T]", func(): _adjust_reach(-0.22))
+	_add_button(controls, "Захват / отпустить [F]", _grab_release)
+	_add_button(controls, "Выдвинуть захват [R]", func(): _adjust_reach(0.22))
+	_add_button(controls, "Убрать захват [T]", func(): _adjust_reach(-0.22))
 	_add_button(controls, "Поднять манипулятор [C]", func(): _adjust_lift(0.12))
 	_add_button(controls, "Опустить манипулятор [V]", func(): _adjust_lift(-0.12))
 	_add_button(controls, "Турбо-моторы", _toggle_turbo)
@@ -202,6 +284,17 @@ func _build_hud() -> void:
 	help.text = "W/S — ехать  ·  A/D — поворот  ·  F — захват/сброс\nR/T — вылет манипулятора  ·  C/V — поднять/опустить\nМышь — камера  ·  Колесо — масштаб"
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	layout.add_child(help)
+	_set_mode("training")
+	_set_team_mode(false)
+	_refresh_route()
+
+func _add_mode_button(parent: Control, caption: String, mode_name: String) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.toggle_mode = true
+	button.pressed.connect(_set_mode.bind(mode_name))
+	parent.add_child(button)
+	mode_buttons[mode_name] = button
 
 func _add_button(parent: Control, caption: String, action: Callable) -> void:
 	var button := Button.new()
