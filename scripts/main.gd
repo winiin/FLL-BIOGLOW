@@ -41,6 +41,7 @@ var mission_buttons: Array[Button] = []
 var drive_buttons: Dictionary = {"forward": false, "back": false, "left": false, "right": false}
 var drive_button_nodes: Dictionary = {}
 var hud_panel: PanelContainer
+var drive_overlay_panel: PanelContainer
 
 const FIELD_WIDTH := 30.0
 const FIELD_DEPTH := 22.0
@@ -376,6 +377,7 @@ func _add_drive_button(parent: Control, caption: String, direction: String) -> v
 
 func _build_drive_overlay() -> void:
 	var overlay_panel := PanelContainer.new()
+	drive_overlay_panel = overlay_panel
 	overlay_panel.anchor_left = 0.0
 	overlay_panel.anchor_top = 0.0
 	overlay_panel.offset_left = 16
@@ -505,7 +507,7 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT:
-			var over_hud := is_instance_valid(hud_panel) and hud_panel.get_global_rect().has_point(event.position)
+			var over_hud := (is_instance_valid(hud_panel) and hud_panel.get_global_rect().has_point(event.position)) or (is_instance_valid(drive_overlay_panel) and drive_overlay_panel.get_global_rect().has_point(event.position))
 			dragging = event.pressed and not over_hud
 			last_mouse = event.position
 		elif event.button_index == MOUSE_BUTTON_WHEEL_UP:
