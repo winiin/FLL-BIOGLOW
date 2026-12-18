@@ -130,18 +130,52 @@ func _build_item() -> void:
 	item.angular_damp = 2.2
 	item.add_to_group("mission_item")
 	var shape_node := CollisionShape3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = Vector3(0.62, 0.52, 0.62)
-	shape_node.shape = shape
-	item.add_child(shape_node)
 	var mesh := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(0.58, 0.48, 0.58)
-	mesh.mesh = box
 	var material := StandardMaterial3D.new()
 	material.albedo_color = [Color("#d7bd4c"), Color("#8a6844"), Color("#75b94c"), Color("#c75b43")][mission_index % 4]
 	material.roughness = 0.55
 	mesh.material_override = material
+	match mission_index:
+		0, 9:
+			var shape := BoxShape3D.new()
+			shape.size = Vector3(0.78, 0.34, 0.42)
+			shape_node.shape = shape
+			var box := BoxMesh.new()
+			box.size = Vector3(0.74, 0.3, 0.38)
+			mesh.mesh = box
+		1, 5, 7:
+			var shape := SphereShape3D.new()
+			shape.radius = 0.31
+			shape_node.shape = shape
+			var sphere := SphereMesh.new()
+			mesh.mesh = sphere
+			mesh.scale = Vector3(0.62, 0.62, 0.62)
+		2, 10, 11:
+			var shape := BoxShape3D.new()
+			shape.size = Vector3(0.62, 0.52, 0.62)
+			shape_node.shape = shape
+			var box := BoxMesh.new()
+			box.size = Vector3(0.58, 0.48, 0.58)
+			mesh.mesh = box
+		3, 6:
+			var shape := BoxShape3D.new()
+			shape.size = Vector3(0.72, 0.28, 0.38)
+			shape_node.shape = shape
+			var leaf := SphereMesh.new()
+			mesh.mesh = leaf
+			mesh.scale = Vector3(0.85, 0.25, 0.45)
+		4, 8:
+			var shape := CylinderShape3D.new()
+			shape.radius = 0.25
+			shape.height = 0.48
+			shape_node.shape = shape
+			var marker := CylinderMesh.new()
+			marker.top_radius = 0.24
+			marker.bottom_radius = 0.24
+			marker.height = 0.45
+			mesh.mesh = marker
+	shape_node.position.y = 0.0
+	item.add_child(shape_node)
 	item.add_child(mesh)
 	if mission_index in [1, 3, 5, 6, 7, 10]:
 		var sprout := MeshInstance3D.new()
