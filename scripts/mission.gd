@@ -219,7 +219,7 @@ func reset_mission() -> void:
 	if is_instance_valid(goal_ring):
 		goal_ring.visible = true
 
-func _make_box(label: String, pos: Vector3, size: Vector3, color: Color, parent: Node = self) -> MeshInstance3D:
+func _make_box(label: String, pos: Vector3, size: Vector3, color: Color, parent: Node = null) -> MeshInstance3D:
 	var mesh := BoxMesh.new()
 	mesh.size = size
 	var instance := MeshInstance3D.new()
@@ -230,7 +230,10 @@ func _make_box(label: String, pos: Vector3, size: Vector3, color: Color, parent:
 	material.albedo_color = color
 	material.roughness = 0.72
 	instance.material_override = material
-	parent.add_child(instance)
+	if parent == null:
+		add_child(instance)
+	else:
+		parent.add_child(instance)
 	return instance
 
 func _make_cylinder(label: String, pos: Vector3, radius: float, height: float, color: Color) -> MeshInstance3D:
