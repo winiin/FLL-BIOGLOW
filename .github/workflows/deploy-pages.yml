@@ -17,6 +17,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -28,8 +29,8 @@ jobs:
           use-dotnet: false
           include-templates: true
 
-      - name: Import project
-        run: godot --headless --editor --path . --quit
+      - name: Smoke test main scene
+        run: godot --headless --path . --quit-after 3
 
       - name: Export Web build
         run: |
