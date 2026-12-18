@@ -212,11 +212,11 @@ func _build_item() -> void:
 func _build_goal() -> void:
 	goal_area = Area3D.new()
 	goal_area.name = "DeliveryZone"
-	var goal_offset := Vector3(1.85, 0.13, -0.55)
+	var goal_offset := Vector3(1.85, 0.82, -0.55)
 	if mission_index in [3, 4, 5, 6, 7, 8]:
-		goal_offset = Vector3(0.0, 0.13, 1.85)
+		goal_offset = Vector3(0.0, 0.82, 1.85)
 	elif mission_index == 11:
-		goal_offset = Vector3(-1.85, 0.13, -0.55)
+		goal_offset = Vector3(-1.85, 0.82, -0.55)
 	goal_area.position = goal_offset
 	goal_area.collision_layer = 0
 	goal_area.collision_mask = 1
@@ -232,7 +232,7 @@ func _build_goal() -> void:
 	torus.inner_radius = 0.58
 	torus.outer_radius = 0.72
 	goal_ring.mesh = torus
-	goal_ring.position = goal_area.position + Vector3(0, 0.08, 0)
+	goal_ring.position = Vector3(goal_offset.x, 0.12, goal_offset.z)
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color("#a8e76a")
 	material.emission_enabled = true
