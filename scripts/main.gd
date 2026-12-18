@@ -7,45 +7,50 @@ var robot: CharacterBody3D
 var camera: Camera3D
 var missions: Array[Node3D] = []
 var selected_mission := 0
-var completed := {}
+var completed: Dictionary = {}
 var score := 0
 var hud: CanvasLayer
-var status_label: Label
 var mission_label: Label
 var score_label: Label
-var build_mode := false
-var part_count := 0
-var god_mode := true
+var status_label: Label
+var timer_label: Label
+var progress_label: Label
 var turbo := false
-var ghost := false
-var teleport := false
+var timer_running := false
+var time_left := 150.0
 var orbit_angle := 0.65
-var orbit_pitch := 0.55
-var orbit_distance := 22.0
+var orbit_pitch := 0.48
+var orbit_distance := 19.0
 var dragging := false
 var last_mouse := Vector2.ZERO
+var beam_count := 0
+
+const FIELD_WIDTH := 30.0
+const FIELD_DEPTH := 22.0
 
 const MISSION_DATA := [
-	["Forest nursery", "Deliver young tree seedlings to the marked restoration plot.", 25, Vector3(-9,0,5), "Seedling crate"],
-	["Soil recovery", "Collect a soil sample and bring it to the research station.", 30, Vector3(-5,0,-3), "Soil sample"],
-	["Pollination", "Activate the pollination mechanism without disturbing the flower bed.", 20, Vector3(-1,0,7), "Flower actuator"],
-	["Habitat protection", "Move the habitat barrier into its marked position.", 25, Vector3(5,0,6), "Habitat barrier"],
-	["Seed collection", "Move the seed pod into the collection tray.", 20, Vector3(10,0,3), "Seed pod"],
-	["Water route", "Reach the river research station using the safe crossing.", 30, Vector3(9,0,-6), "River crossing"],
-	["Biodiversity monitor", "Activate the field sensor and leave its monitoring area.", 15, Vector3(3,0,-8), "Field sensor"],
-	["Pollinator transfer", "Move the pollinator marker to the target flower.", 25, Vector3(-3,0,-9), "Pollinator rail"],
-	["Sample analysis", "Place the collected sample into the correct lab tray.", 20, Vector3(7,0,-10), "Lab tray"],
-	["Forest restoration", "Raise the young tree model into its stable position.", 30, Vector3(-11,0,-7), "Young tree"],
-	["Habitat cleanup", "Move the debris object into the collection zone.", 15, Vector3(1,0,1), "Debris"],
-	["Return to base", "Return the robot to base to complete the expedition.", 20, Vector3(-12,0,10), "Base"]
+	["Rail transfer", "Подъедь к направляющей, захвати подвижный груз манипулятором и перенеси его в зелёную зону у конца модели.", 15, Vector3(-1.5, 0.0, 9.2), "rail cargo"],
+	["Growth loop", "Захвати образец у основания зелёной стойки и аккуратно доставь его в отмеченную зону рядом с моделью.", 15, Vector3(-6.5, 0.0, 0.5), "growth sample"],
+	["Nursery gate", "Подними контейнер с рассадой и перенеси его за направляющие стойки, не пытаясь засчитать миссию кнопкой.", 20, Vector3(-13.1, 0.0, -2.5), "seedling tray"],
+	["Leaf spread", "Захвати биоматериал возле листовых лопастей и доставь его на площадку сбора.", 15, Vector3(-12.4, 0.0, -8.5), "leaf sample"],
+	["Pollinator markers", "Перенеси цветной маркер от опоры к зелёной площадке. Для зачёта объект должен физически попасть в зону.", 20, Vector3(-7.5, 0.0, -9.2), "pollinator marker"],
+	["Tree habitat", "Подбери груз у основания дерева и доставь его на площадку рядом с платформой обитания.", 20, Vector3(7.5, 0.0, -9.2), "habitat pod"],
+	["Vine route", "Захвати биообразец у основания лианы и перенеси его в зону восстановления.", 15, Vector3(10.6, 0.0, -9.2), "vine sample"],
+	["Branch restoration", "Подними объект у основания ветви и доставь его в зелёную зону рядом с моделью.", 15, Vector3(-4.5, 0.0, -9.2), "branch marker"],
+	["Yellow wheel", "Забери жёлтый маркер рядом с колесом и доставь его за стойку механизма.", 20, Vector3(-1.5, 0.0, -9.2), "yellow marker"],
+	["Branch lever", "Захвати груз у рычажной ветви и перенеси его в отмеченную область.", 15, Vector3(1.5, 0.0, -4.5), "branch cargo"],
+	["Sapling nursery", "Перенеси саженец из рамки питомника в зелёный сектор сбора.", 20, Vector3(6.5, 0.0, 1.5), "young sapling"],
+	["Growing bed", "Захвати контейнер у грядки и аккуратно помести его в зону доставки.", 20, Vector3(13.0, 0.0, -3.5), "growth container"]
 ]
 
 func _ready() -> void:
 	_build_world()
+	_build_missions()
 	_build_robot()
 	_build_camera()
 	_build_hud()
 	_select_mission(0)
+	set_process(true)
 
 func _build_world() -> void:
 	var world_env := WorldEnvironment.new()
@@ -54,59 +59,81 @@ func _build_world() -> void:
 	env.sky = Sky.new()
 	env.sky.sky_material = ProceduralSkyMaterial.new()
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.62, 0.76, 0.68)
-	env.ambient_light_energy = 0.7
+	env.ambient_light_color = Color("#a4c4ad")
+	env.ambient_light_energy = 0.78
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	world_env.environment = env
 	add_child(world_env)
 
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-52, -32, 0)
-	sun.light_energy = 1.35
+	sun.rotation_degrees = Vector3(-48, -34, 0)
+	sun.light_energy = 1.25
 	sun.shadow_enabled = true
 	add_child(sun)
 
-	_box("Ground", Vector3(0,-0.45,0), Vector3(38,0.8,30), Color("#526c3f"))
-	_add_ground_collision()
-	_box("Competition mat", Vector3(0,0.02,0), Vector3(29,0.16,21), Color("#b7c98c"))
-	_box("River", Vector3(-2,0.13,0), Vector3(2.2,0.08,28), Color("#38aeb3"), 0.22, 0.12)
-	for i in range(9):
-		_box("Bridge plank", Vector3(-2.0,0.28,-11.5 + i*2.8), Vector3(3.1,0.25,0.62), Color("#d0b88b"))
-	for i in range(28):
-		var x := randf_range(-18,18)
-		var z := randf_range(-14,14)
-		if Vector2(x,z).length() < 12.0:
-			continue
-		_tree(Vector3(x,0,z))
-	_box("Research lab", Vector3(7,0.65,-9), Vector3(5.2,1.3,3.5), Color("#dedfce"))
-	_box("Lab worktop", Vector3(7,1.38,-9), Vector3(5.5,0.18,3.8), Color("#8aa58a"))
-	for i in range(4):
-		_box("Nursery bed", Vector3(-11+i*1.5,0.2,-5), Vector3(1.15,0.4,2.0), Color("#795b3d"))
+	_box("Forest floor", Vector3(0, -0.48, 0), Vector3(36, 0.8, 28), Color("#294b36"))
+	_box("BIOGLOW challenge mat", Vector3(0, -0.02, 0), Vector3(FIELD_WIDTH, 0.16, FIELD_DEPTH), Color("#a7bd83"))
+	_add_static_box(Vector3(0, -0.12, 0), Vector3(36, 0.25, 28))
+	_add_field_walls()
 
+	# A winding river and two narrow crossings, echoing the supplied field map.
+	_box("River west", Vector3(-7.2, 0.09, 0.0), Vector3(1.15, 0.08, 15.0), Color("#43aeb5"), 0.18)
+	_box("River bend", Vector3(-3.8, 0.09, -2.0), Vector3(7.0, 0.08, 1.0), Color("#43aeb5"), 0.18)
+	_box("River east", Vector3(1.0, 0.09, 1.8), Vector3(1.1, 0.08, 10.0), Color("#43aeb5"), 0.18)
+	_box("River north", Vector3(4.0, 0.09, -4.0), Vector3(6.8, 0.08, 0.95), Color("#43aeb5"), 0.18)
+	for i in range(7):
+		_box("Bridge plank", Vector3(-7.2, 0.25, -5.0 + i * 1.65), Vector3(2.5, 0.18, 0.55), Color("#c9b48a"))
+	for i in range(5):
+		_box("Bridge plank east", Vector3(1.0, 0.25, -1.0 + i * 1.3), Vector3(2.5, 0.18, 0.48), Color("#c9b48a"))
+
+	# Research/settlement area on the right side of the field.
+	_box("Research district", Vector3(10.3, 0.12, 2.5), Vector3(7.0, 0.12, 8.0), Color("#87948a"))
+	for i in range(4):
+		_box("Lab building", Vector3(8.0 + (i % 2) * 3.4, 0.55, 0.3 + floor(float(i) / 2.0) * 3.3), Vector3(2.3, 0.8, 2.0), Color("#d9dfd1"))
+	_box("Research table", Vector3(11.5, 0.55, 6.5), Vector3(2.5, 0.25, 1.2), Color("#6e8f79"))
+
+	# Forest edge and scattered trees; keep the 12 mission stations clear.
+	seed(310323)
+	var protected := [
+		Vector2(-1.5, 9.2), Vector2(-6.5, 0.5), Vector2(-13.1, -2.5),
+		Vector2(-12.4, -8.5), Vector2(-7.5, -9.2), Vector2(7.5, -9.2),
+		Vector2(10.6, -9.2), Vector2(-4.5, -9.2), Vector2(-1.5, -9.2),
+		Vector2(1.5, -4.5), Vector2(6.5, 1.5), Vector2(13.0, -3.5)
+	]
+	for i in range(34):
+		var p := Vector2(randf_range(-17.0, 17.0), randf_range(-13.0, 13.0))
+		if absf(p.x) < 14.8 and absf(p.y) < 10.8:
+			continue
+		var clear := true
+		for station in protected:
+			if p.distance_to(station) < 2.8:
+				clear = false
+				break
+		if clear:
+			_tree(Vector3(p.x, 0, p.y))
+
+	_box("Robot base", Vector3(-13.0, 0.22, 9.2), Vector3(3.2, 0.4, 2.6), Color("#d64d3f"))
+	_box("Base center", Vector3(-13.0, 0.45, 9.2), Vector3(2.5, 0.08, 1.9), Color("#e5e6d7"))
+
+func _build_missions() -> void:
 	for i in range(MISSION_DATA.size()):
 		var data: Array = MISSION_DATA[i]
 		var station := MissionScript.new()
-		station.setup(i, data[0], data[1], data[4])
+		station.setup(i, data[0], data[1], data[2], data[4])
 		station.position = data[3]
+		station.mission_completed.connect(_on_mission_completed)
 		add_child(station)
 		missions.append(station)
 
-	_box("Base platform", Vector3(-12,0.2,10), Vector3(3.4,0.4,2.7), Color("#d84d3e"))
-
 func _tree(pos: Vector3) -> void:
-	var trunk := _make_mesh(CylinderMesh.new(), Color("#76543a"))
-	trunk.position = pos + Vector3(0,0.9,0)
-	trunk.scale = Vector3(0.28,0.9,0.28)
-	add_child(trunk)
+	_cylinder("Tree trunk", pos + Vector3(0, 0.95, 0), 0.22, 1.9, Color("#76543a"))
 	for i in range(3):
-		var crown := _make_mesh(SphereMesh.new(), Color("#28583b") if i % 2 == 0 else Color("#477b45"))
-		crown.position = pos + Vector3(0,1.9 + i*0.45,0)
-		crown.scale = Vector3(1.15 - i*0.12,0.9,1.1 - i*0.1)
-		add_child(crown)
+		var crown := _sphere("Canopy", pos + Vector3(0, 1.95 + i * 0.38, 0), Vector3(1.1 - i * 0.12, 0.8, 1.05 - i * 0.1), Color("#2d6941") if i % 2 == 0 else Color("#477e49"))
+		crown.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
 func _build_robot() -> void:
 	robot = RobotScript.new()
-	robot.position = Vector3(-12,0.2,10)
+	robot.position = Vector3(-13.0, 0.35, 9.2)
 	add_child(robot)
 
 func _build_camera() -> void:
@@ -119,43 +146,70 @@ func _build_hud() -> void:
 	hud = CanvasLayer.new()
 	add_child(hud)
 	var panel := PanelContainer.new()
-	panel.position = Vector2(18,18)
-	panel.custom_minimum_size = Vector2(330,0)
+	panel.position = Vector2(16, 16)
+	panel.custom_minimum_size = Vector2(390, 0)
 	hud.add_child(panel)
 	var layout := VBoxContainer.new()
-	layout.add_theme_constant_override("separation", 9)
+	layout.add_theme_constant_override("separation", 7)
 	panel.add_child(layout)
+
 	var title := Label.new()
-	title.text = "BIOGLOW  /  FIELD CONTROL"
-	title.add_theme_font_size_override("font_size", 20)
+	title.text = "BIOGLOW  /  ROBOT MISSION CONTROL"
+	title.add_theme_font_size_override("font_size", 18)
 	layout.add_child(title)
+
+	score_label = Label.new()
+	score_label.add_theme_font_size_override("font_size", 17)
+	layout.add_child(score_label)
+	progress_label = Label.new()
+	layout.add_child(progress_label)
+	timer_label = Label.new()
+	layout.add_child(timer_label)
+	var separator := HSeparator.new()
+	layout.add_child(separator)
+
 	mission_label = Label.new()
 	mission_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	mission_label.custom_minimum_size = Vector2(360, 100)
 	layout.add_child(mission_label)
-	score_label = Label.new()
-	layout.add_child(score_label)
 	status_label = Label.new()
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	status_label.custom_minimum_size = Vector2(360, 42)
 	layout.add_child(status_label)
-	_add_button(layout, "Previous mission", func(): _select_mission(selected_mission - 1))
-	_add_button(layout, "Next mission", func(): _select_mission(selected_mission + 1))
-	_add_button(layout, "Complete mission", _complete_mission)
-	_add_button(layout, "Add Technic beam", _add_robot_part)
-	_add_button(layout, "Toggle God-Engineer", _toggle_god)
-	_add_button(layout, "Toggle turbo motors", _toggle_turbo)
-	_add_button(layout, "Teleport to mission", _teleport_to_mission)
+
+	var nav := HBoxContainer.new()
+	layout.add_child(nav)
+	_add_button(nav, "← Миссия", func(): _select_mission(selected_mission - 1))
+	_add_button(nav, "Следующая →", func(): _select_mission(selected_mission + 1))
+
+	var controls := GridContainer.new()
+	controls.columns = 2
+	layout.add_child(controls)
+	_add_button(controls, "Захват / отпустить  [F]", _grab_release)
+	_add_button(controls, "Выдвинуть захват  [R]", func(): _adjust_reach(0.22))
+	_add_button(controls, "Убрать захват  [T]", func(): _adjust_reach(-0.22))
+	_add_button(controls, "Поднять манипулятор [C]", func(): _adjust_lift(-0.12))
+	_add_button(controls, "Опустить манипулятор [V]", func(): _adjust_lift(0.12))
+	_add_button(controls, "Турбо-моторы", _toggle_turbo)
+
+	var timer_row := HBoxContainer.new()
+	layout.add_child(timer_row)
+	_add_button(timer_row, "Старт / пауза таймера", _toggle_timer)
+	_add_button(timer_row, "Сброс раунда", _reset_round)
+	_add_button(layout, "Добавить Technic-балку", _add_robot_part)
+
 	var help := Label.new()
-	help.text = "WASD: drive   Q/E: rotate   SPACE: brake\nMouse drag: orbit camera   Wheel: zoom"
+	help.text = "W/S — ехать  ·  A/D — поворот  ·  F — захват/сброс\nR/T — вылет манипулятора  ·  C/V — поднять/опустить\nМышь — камера  ·  Колесо — масштаб"
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	layout.add_child(help)
 
-func _add_button(parent: VBoxContainer, caption: String, action: Callable) -> void:
+func _add_button(parent: Control, caption: String, action: Callable) -> void:
 	var button := Button.new()
 	button.text = caption
 	button.pressed.connect(action)
 	parent.add_child(button)
 
-func _box(label: String, pos: Vector3, size: Vector3, color: Color, roughness := 0.8, metallic := 0.0) -> MeshInstance3D:
+func _box(label: String, pos: Vector3, size: Vector3, color: Color, roughness := 0.78) -> MeshInstance3D:
 	var mesh := BoxMesh.new()
 	mesh.size = size
 	var instance := MeshInstance3D.new()
@@ -165,22 +219,56 @@ func _box(label: String, pos: Vector3, size: Vector3, color: Color, roughness :=
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
 	material.roughness = roughness
-	material.metallic = metallic
 	instance.material_override = material
 	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	add_child(instance)
 	return instance
 
-func _make_mesh(mesh: PrimitiveMesh, color: Color) -> MeshInstance3D:
+func _cylinder(label: String, pos: Vector3, radius: float, height: float, color: Color) -> MeshInstance3D:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius
+	mesh.height = height
 	var instance := MeshInstance3D.new()
+	instance.name = label
 	instance.mesh = mesh
+	instance.position = pos
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
 	material.roughness = 0.82
 	instance.material_override = material
-	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	add_child(instance)
 	return instance
+
+func _sphere(label: String, pos: Vector3, scale_value: Vector3, color: Color) -> MeshInstance3D:
+	var mesh := SphereMesh.new()
+	var instance := MeshInstance3D.new()
+	instance.name = label
+	instance.mesh = mesh
+	instance.position = pos
+	instance.scale = scale_value
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 0.82
+	instance.material_override = material
+	add_child(instance)
+	return instance
+
+func _add_static_box(pos: Vector3, size: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.position = pos
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	collision.shape = shape
+	body.add_child(collision)
+	add_child(body)
+
+func _add_field_walls() -> void:
+	_add_static_box(Vector3(0, 0.45, -11.2), Vector3(31, 0.9, 0.3))
+	_add_static_box(Vector3(0, 0.45, 11.2), Vector3(31, 0.9, 0.3))
+	_add_static_box(Vector3(-15.2, 0.45, 0), Vector3(0.3, 0.9, 22))
+	_add_static_box(Vector3(15.2, 0.45, 0), Vector3(0.3, 0.9, 22))
 
 func _process(delta: float) -> void:
 	if is_instance_valid(robot):
@@ -188,8 +276,13 @@ func _process(delta: float) -> void:
 		var vertical := float(Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)) - float(Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN))
 		robot.drive_input = Vector2(horizontal, vertical)
 		robot.turbo_enabled = turbo
-		robot.god_mode = god_mode
 	_update_camera()
+	if timer_running:
+		time_left = maxf(0.0, time_left - delta)
+		if time_left <= 0.0:
+			timer_running = false
+			status_label.text = "Время вышло. Раунд завершён — можно сбросить и попробовать снова."
+		_update_timer_label()
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
@@ -197,80 +290,103 @@ func _input(event: InputEvent) -> void:
 			dragging = event.pressed
 			last_mouse = event.position
 		elif event.button_index == MOUSE_BUTTON_WHEEL_UP:
-			orbit_distance = max(8.0, orbit_distance - 1.2)
+			orbit_distance = maxf(9.0, orbit_distance - 1.0)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			orbit_distance = min(42.0, orbit_distance + 1.2)
+			orbit_distance = minf(34.0, orbit_distance + 1.0)
 	elif event is InputEventMouseMotion and dragging:
 		var change: Vector2 = event.position - last_mouse
 		orbit_angle -= change.x * 0.008
-		orbit_pitch = clamp(orbit_pitch - change.y * 0.006, 0.18, 1.15)
+		orbit_pitch = clampf(orbit_pitch - change.y * 0.006, 0.18, 1.0)
 		last_mouse = event.position
 	elif event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_Q:
-			robot.rotate_y(0.18)
-		elif event.keycode == KEY_E:
-			robot.rotate_y(-0.18)
-		elif event.keycode == KEY_SPACE:
-			robot.velocity = Vector3.ZERO
+		match event.keycode:
+			KEY_F:
+				_grab_release()
+			KEY_R:
+				_adjust_reach(0.22)
+			KEY_T:
+				_adjust_reach(-0.22)
+			KEY_C:
+				_adjust_lift(-0.12)
+			KEY_V:
+				_adjust_lift(0.12)
+			KEY_SPACE:
+				robot.velocity.x = 0.0
+				robot.velocity.z = 0.0
 
 func _update_camera() -> void:
-	if not is_instance_valid(camera):
+	if not is_instance_valid(camera) or not is_instance_valid(robot):
 		return
-	var target := robot.global_position + Vector3(0,0.8,0)
-	var offset := Vector3(sin(orbit_angle)*orbit_distance, orbit_distance*sin(orbit_pitch), cos(orbit_angle)*orbit_distance)
+	var target := robot.global_position + Vector3(0, 0.9, 0)
+	var offset := Vector3(sin(orbit_angle) * orbit_distance, orbit_distance * sin(orbit_pitch), cos(orbit_angle) * orbit_distance)
 	camera.global_position = target + offset
 	camera.look_at(target, Vector3.UP)
 
 func _select_mission(index: int) -> void:
 	selected_mission = posmod(index, MISSION_DATA.size())
 	var data: Array = MISSION_DATA[selected_mission]
-	mission_label.text = "%02d / %02d  %s\n%s\nTarget: %s  ·  %d training pts" % [selected_mission+1, MISSION_DATA.size(), data[0], data[1], data[4], data[2]]
-	status_label.text = "MISSION COMPLETE" if completed.has(selected_mission) else "Robot ready · drive to the highlighted model"
+	var done := completed.has(selected_mission)
+	mission_label.text = "МИССИЯ %02d / %02d  ·  %s\n%s\nНаграда: %d тренировочных очков" % [selected_mission + 1, MISSION_DATA.size(), data[0], data[1], data[2]]
+	status_label.text = "Выполнено. Очки уже начислены." if done else "Сначала подъедь к объекту. Затем выдвини манипулятор, захвати груз и доставь его в зелёную зону."
 	for i in range(missions.size()):
 		missions[i].set_selected(i == selected_mission)
 	_refresh_score()
 
-func _complete_mission() -> void:
-	if completed.has(selected_mission):
-		status_label.text = "This mission is already recorded."
+func _grab_release() -> void:
+	var message: String = robot.grab_or_release()
+	status_label.text = message
+
+func _adjust_reach(amount: float) -> void:
+	robot.adjust_reach(amount)
+	status_label.text = "Длина манипулятора изменена."
+
+func _adjust_lift(amount: float) -> void:
+	robot.adjust_lift(amount)
+	status_label.text = "Положение манипулятора изменено."
+
+func _on_mission_completed(index: int, points: int) -> void:
+	if completed.has(index):
 		return
-	var target: Vector3 = missions[selected_mission].global_position
-	if robot.global_position.distance_to(target) > 3.2:
-		status_label.text = "Too far from the model. Drive closer before interacting."
-		return
-	completed[selected_mission] = true
-	score += int(MISSION_DATA[selected_mission][2])
-	missions[selected_mission].set_completed()
-	status_label.text = "Mission recorded. Verify the physical model and scoring criteria in your real FLL rulebook."
+	completed[index] = true
+	score += points
+	status_label.text = "Миссия выполнена роботом! +%d очков." % points
 	_refresh_score()
+	if index == selected_mission:
+		mission_label.text += "\n✓ ЗАДАНИЕ ВЫПОЛНЕНО"
 
 func _refresh_score() -> void:
-	score_label.text = "TRAINING SCORE  %d    |    MISSIONS %d / %d" % [score, completed.size(), MISSION_DATA.size()]
-
-func _add_robot_part() -> void:
-	part_count += 1
-	robot.add_technic_beam(part_count)
-	status_label.text = "Builder: %d prototype parts attached." % part_count
-
-func _toggle_god() -> void:
-	god_mode = not god_mode
-	status_label.text = "God-Engineer: " + ("ON · snap assist" if god_mode else "OFF")
+	score_label.text = "СЧЁТ: %d PTS" % score
+	progress_label.text = "ВЫПОЛНЕНО: %d / %d" % [completed.size(), MISSION_DATA.size()]
 
 func _toggle_turbo() -> void:
 	turbo = not turbo
-	status_label.text = "Turbo motors: " + ("ON" if turbo else "OFF")
+	status_label.text = "Турбо-моторы: " + ("ВКЛ" if turbo else "ВЫКЛ")
 
-func _teleport_to_mission() -> void:
-	robot.global_position = missions[selected_mission].global_position + Vector3(0,0,2.2)
+func _toggle_timer() -> void:
+	if time_left <= 0.0:
+		time_left = 150.0
+	timer_running = not timer_running
+	_update_timer_label()
+
+func _update_timer_label() -> void:
+	var seconds := int(ceil(time_left))
+	timer_label.text = "ТАЙМЕР: %02d:%02d %s" % [seconds / 60, seconds % 60, "RUN" if timer_running else "PAUSE"]
+
+func _reset_round() -> void:
+	robot.reset_cargo()
+	for mission in missions:
+		mission.reset_mission()
+	completed.clear()
+	score = 0
+	time_left = 150.0
+	timer_running = false
+	robot.global_position = Vector3(-13.0, 0.35, 9.2)
+	robot.rotation = Vector3.ZERO
 	robot.velocity = Vector3.ZERO
-	status_label.text = "Sandbox teleport activated."
+	_select_mission(0)
+	status_label.text = "Раунд сброшен. Все 12 заданий снова доступны."
 
-func _add_ground_collision() -> void:
-	var body := StaticBody3D.new()
-	body.position = Vector3(0,-0.15,0)
-	var collision := CollisionShape3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = Vector3(38,0.2,30)
-	collision.shape = shape
-	body.add_child(collision)
-	add_child(body)
+func _add_robot_part() -> void:
+	beam_count += 1
+	robot.add_technic_beam(beam_count)
+	status_label.text = "К конструктору добавлена Technic-балка №%d." % beam_count
