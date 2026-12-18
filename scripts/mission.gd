@@ -128,11 +128,14 @@ func _build_item() -> void:
 	item.gravity_scale = 1.0
 	item.linear_damp = 1.8
 	item.angular_damp = 2.2
-	item.add_to_group("mission_item")
+	if mission_index in [2, 8, 9, 11]:
+		item.add_to_group("push_object")
+	else:
+		item.add_to_group("mission_item")
 	var shape_node := CollisionShape3D.new()
 	var mesh := MeshInstance3D.new()
 	var material := StandardMaterial3D.new()
-	material.albedo_color = [Color("#d7bd4c"), Color("#8a6844"), Color("#75b94c"), Color("#c75b43")][mission_index % 4]
+	material.albedo_color = Color("#c75b43") if mission_index == 11 else [Color("#d7bd4c"), Color("#8a6844"), Color("#75b94c"), Color("#c75b43")][mission_index % 4]
 	material.roughness = 0.55
 	mesh.material_override = material
 	match mission_index:
