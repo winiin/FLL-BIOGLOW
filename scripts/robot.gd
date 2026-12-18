@@ -35,33 +35,35 @@ func _build_chassis() -> void:
 			_make_box("Technic cross beam", Vector3(x, 0.72, z), Vector3(0.12, 0.12, 0.92), Color("#a6b2b0"))
 
 func _build_wheels() -> void:
+	# Four independently visible Technic wheels, not two oversized side rollers.
 	for side in [-1.0, 1.0]:
-		var wheel := MeshInstance3D.new()
-		var mesh := CylinderMesh.new()
-		mesh.top_radius = 0.34
-		mesh.bottom_radius = 0.34
-		mesh.height = 0.22
-		wheel.mesh = mesh
-		wheel.rotation.z = PI / 2.0
-		wheel.position = Vector3(side * 0.91, 0.31, 0)
-		var material := StandardMaterial3D.new()
-		material.albedo_color = Color("#202729")
-		material.roughness = 0.76
-		wheel.material_override = material
-		add_child(wheel)
-		wheel_meshes.append(wheel)
-		var hub := MeshInstance3D.new()
-		var hub_mesh := CylinderMesh.new()
-		hub_mesh.top_radius = 0.13
-		hub_mesh.bottom_radius = 0.13
-		hub_mesh.height = 0.24
-		hub.mesh = hub_mesh
-		hub.rotation.z = PI / 2.0
-		hub.position = Vector3(side * 0.92, 0.31, 0)
-		var hub_mat := StandardMaterial3D.new()
-		hub_mat.albedo_color = Color("#c5d0ce")
-		hub.material_override = hub_mat
-		add_child(hub)
+		for axle_z in [-0.48, 0.48]:
+			var wheel := MeshInstance3D.new()
+			var mesh := CylinderMesh.new()
+			mesh.top_radius = 0.34
+			mesh.bottom_radius = 0.34
+			mesh.height = 0.22
+			wheel.mesh = mesh
+			wheel.rotation.z = PI / 2.0
+			wheel.position = Vector3(side * 0.91, 0.31, axle_z)
+			var material := StandardMaterial3D.new()
+			material.albedo_color = Color("#202729")
+			material.roughness = 0.76
+			wheel.material_override = material
+			add_child(wheel)
+			wheel_meshes.append(wheel)
+			var hub := MeshInstance3D.new()
+			var hub_mesh := CylinderMesh.new()
+			hub_mesh.top_radius = 0.13
+			hub_mesh.bottom_radius = 0.13
+			hub_mesh.height = 0.24
+			hub.mesh = hub_mesh
+			hub.rotation.z = PI / 2.0
+			hub.position = Vector3(side * 0.92, 0.31, axle_z)
+			var hub_mat := StandardMaterial3D.new()
+			hub_mat.albedo_color = Color("#c5d0ce")
+			hub.material_override = hub_mat
+			add_child(hub)
 
 func _build_arm() -> void:
 	arm_pivot = Node3D.new()
@@ -102,6 +104,15 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = -0.18
 	move_and_slide()
+	# CharacterBody3D does not automatically push rigid bodies. Transfer momentum
+	# on bumper contact so push-only FLL missions can actually be completed.
+	for collision_index in range(get_slide_collision_count()):
+		var hit := get_slide_collision(collision_index)
+		var body := hit.get_collider()
+		if body is RigidBody3D and body.is_in_group("push_object"):
+			var push_direction := Vector3(velocity.x, 0.0, velocity.z)
+			if push_direction.length() > 0.05:
+				body.apply_central_impulse(push_direction.normalized() * minf(push_direction.length() * 0.22, 1.8))
 	for wheel in wheel_meshes:
 		wheel.rotate_object_local(Vector3.UP, -drive_input.y * speed * multiplier * delta / 0.34)
 
