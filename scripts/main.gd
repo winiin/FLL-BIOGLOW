@@ -67,6 +67,7 @@ func _build_world() -> void:
     add_child(sun)
 
     _box("Ground", Vector3(0,-0.45,0), Vector3(38,0.8,30), Color("#526c3f"))
+    _add_ground_collision()
     _box("Competition mat", Vector3(0,0.02,0), Vector3(29,0.16,21), Color("#b7c98c"))
     _box("River", Vector3(-2,0.13,0), Vector3(2.2,0.08,28), Color("#38aeb3"), 0.22, 0.12)
     for i in range(9):
@@ -183,10 +184,11 @@ func _make_mesh(mesh: PrimitiveMesh, color: Color) -> MeshInstance3D:
 
 func _process(delta: float) -> void:
     if is_instance_valid(robot):
-        robot.drive_input = Input.get_vector("ui_left","ui_right","ui_up","ui_down")
+        var horizontal := float(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)) - float(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT))
+        var vertical := float(Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)) - float(Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN))
+        robot.drive_input = Vector2(horizontal, vertical)
         robot.turbo_enabled = turbo
         robot.god_mode = god_mode
-        robot._physics_process(delta)
     _update_camera()
 
 func _input(event: InputEvent) -> void:
@@ -262,3 +264,13 @@ func _teleport_to_mission() -> void:
     robot.global_position = missions[selected_mission].global_position + Vector3(0,0,2.2)
     robot.velocity = Vector3.ZERO
     status_label.text = "Sandbox teleport activated."
+
+func _add_ground_collision() -> void:
+    var body := StaticBody3D.new()
+    body.position = Vector3(0,-0.9,0)
+    var collision := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = Vector3(38,0.2,30)
+    collision.shape = shape
+    body.add_child(collision)
+    add_child(body)
