@@ -73,7 +73,7 @@ func _build_world() -> void:
 
 	_box("Forest floor", Vector3(0, -0.48, 0), Vector3(36, 0.8, 28), Color("#294b36"))
 	_box("BIOGLOW challenge mat", Vector3(0, -0.02, 0), Vector3(FIELD_WIDTH, 0.16, FIELD_DEPTH), Color("#a7bd83"))
-	_add_static_box(Vector3(0, -0.12, 0), Vector3(36, 0.25, 28))
+	_add_static_box(Vector3(0, -0.07, 0), Vector3(36, 0.26, 28))
 	_add_field_walls()
 
 	# A winding river and two narrow crossings, echoing the supplied field map.
@@ -133,7 +133,7 @@ func _tree(pos: Vector3) -> void:
 
 func _build_robot() -> void:
 	robot = RobotScript.new()
-	robot.position = Vector3(-13.0, 0.04, 9.2)
+	robot.position = Vector3(-13.0, 0.095, 9.2)
 	add_child(robot)
 
 func _build_camera() -> void:
