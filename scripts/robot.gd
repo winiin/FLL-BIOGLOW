@@ -64,18 +64,18 @@ func _build_wheels() -> void:
 func _build_arm() -> void:
 	arm_pivot = Node3D.new()
 	arm_pivot.name = "FrontManipulator"
-	arm_pivot.position = Vector3(0, 0.82, -0.72)
+	arm_pivot.position = Vector3(0, 0.82, -0.62)
 	add_child(arm_pivot)
-	_make_box("Arm support", Vector3(0, 0.1, -0.1), Vector3(0.16, 0.24, 0.48), Color("#8c9b9a"), arm_pivot)
-	_make_box("Reach beam", Vector3(0, 0.0, -0.46), Vector3(0.18, 0.16, 0.88), Color("#d64d3f"), arm_pivot)
-	_make_box("Cross axle", Vector3(0, -0.02, -0.9), Vector3(0.62, 0.13, 0.13), Color("#8b999c"), arm_pivot)
+	_make_box("Arm support", Vector3(0, 0.1, -0.08), Vector3(0.16, 0.24, 0.32), Color("#8c9b9a"), arm_pivot)
+	_make_box("Reach beam", Vector3(0, 0.0, -0.35), Vector3(0.18, 0.16, 0.62), Color("#d64d3f"), arm_pivot)
+	_make_box("Cross axle", Vector3(0, -0.02, -0.68), Vector3(0.62, 0.13, 0.13), Color("#8b999c"), arm_pivot)
 	claw_socket = Marker3D.new()
 	claw_socket.name = "ClawSocket"
-	claw_socket.position = Vector3(0, -0.02, -1.02 - arm_extension)
+	claw_socket.position = Vector3(0, -0.02, -0.42 - arm_extension)
 	arm_pivot.add_child(claw_socket)
-	left_jaw = _make_box("Left claw", Vector3(-0.24, -0.04, -1.04 - arm_extension), Vector3(0.12, 0.16, 0.5), Color("#e6c34a"), arm_pivot)
-	right_jaw = _make_box("Right claw", Vector3(0.24, -0.04, -1.04 - arm_extension), Vector3(0.12, 0.16, 0.5), Color("#e6c34a"), arm_pivot)
-	_make_box("Claw crossbar", Vector3(0, -0.04, -1.24 - arm_extension), Vector3(0.56, 0.12, 0.12), Color("#8b999c"), arm_pivot)
+	left_jaw = _make_box("Left claw", Vector3(-0.24, -0.04, -0.44 - arm_extension), Vector3(0.12, 0.16, 0.5), Color("#e6c34a"), arm_pivot)
+	right_jaw = _make_box("Right claw", Vector3(0.24, -0.04, -0.44 - arm_extension), Vector3(0.12, 0.16, 0.5), Color("#e6c34a"), arm_pivot)
+	_make_box("Claw crossbar", Vector3(0, -0.04, -0.64 - arm_extension), Vector3(0.56, 0.12, 0.12), Color("#8b999c"), arm_pivot)
 	_update_arm_geometry()
 
 func _physics_process(delta: float) -> void:
@@ -94,17 +94,17 @@ func _physics_process(delta: float) -> void:
 func _update_arm_geometry() -> void:
 	if not is_instance_valid(claw_socket):
 		return
-	claw_socket.position.z = -1.02 - arm_extension
-	left_jaw.position = Vector3(-0.24, -0.04, -1.04 - arm_extension)
-	right_jaw.position = Vector3(0.24, -0.04, -1.04 - arm_extension)
+	claw_socket.position.z = -0.42 - arm_extension
+	left_jaw.position = Vector3(-0.24, -0.04, -0.44 - arm_extension)
+	right_jaw.position = Vector3(0.24, -0.04, -0.44 - arm_extension)
 	for node in arm_pivot.get_children():
 		if node is MeshInstance3D and node.name == "Reach beam":
-			node.position.z = -0.46 - arm_extension * 0.5
-			node.scale.z = (0.88 + arm_extension) / 0.88
+			node.position.z = -0.35 - arm_extension * 0.5
+			node.scale.z = (0.62 + arm_extension) / 0.62
 		elif node is MeshInstance3D and node.name == "Cross axle":
-			node.position.z = -0.9 - arm_extension
+			node.position.z = -0.68 - arm_extension
 		elif node is MeshInstance3D and node.name == "Claw crossbar":
-			node.position.z = -1.24 - arm_extension
+			node.position.z = -0.64 - arm_extension
 	arm_pivot.rotation.x = arm_lift
 
 func adjust_reach(amount: float) -> void:
