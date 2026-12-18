@@ -12,6 +12,7 @@ var claw_socket: Marker3D
 var left_jaw: MeshInstance3D
 var right_jaw: MeshInstance3D
 var beam_count := 0
+var wheel_meshes: Array[MeshInstance3D] = []
 
 func _ready() -> void:
 	_build_chassis()
@@ -48,6 +49,7 @@ func _build_wheels() -> void:
 		material.roughness = 0.76
 		wheel.material_override = material
 		add_child(wheel)
+		wheel_meshes.append(wheel)
 		var hub := MeshInstance3D.new()
 		var hub_mesh := CylinderMesh.new()
 		hub_mesh.top_radius = 0.13
@@ -90,6 +92,8 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = -0.18
 	move_and_slide()
+	for wheel in wheel_meshes:
+		wheel.rotate_object_local(Vector3.UP, -drive_input.y * speed * multiplier * delta / 0.34)
 
 func _update_arm_geometry() -> void:
 	if not is_instance_valid(claw_socket):
