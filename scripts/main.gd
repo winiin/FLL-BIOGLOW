@@ -546,6 +546,9 @@ func _update_turn_label() -> void:
 	turn_label.text = "TEAM · сейчас ходит: " + player_name
 
 func _add_to_route() -> void:
+	if completed.has(selected_mission):
+		status_label.text = "Эта миссия уже выполнена — выбери другую."
+		return
 	if route.has(selected_mission):
 		status_label.text = "Эта миссия уже есть в маршруте."
 		return
