@@ -420,10 +420,11 @@ func _select_mission(index: int) -> void:
 	var data: Array = MISSION_DATA[selected_mission]
 	var done := completed.has(selected_mission)
 	mission_label.text = "МИССИЯ %02d / %02d  ·  %s\n%s\nНаграда: %d тренировочных очков" % [selected_mission + 1, MISSION_DATA.size(), data[0], data[1], data[2]]
-	status_label.text = "Выполнено. Очки уже начислены." if done else "Сначала подъедь к объекту. Затем выдвини манипулятор, захвати груз и доставь его в зелёную зону."
+	status_label.text = "Выполнено. Очки уже начислены." if done else "Робот должен выполнить действие физически: подъехать, захватить и доставить объект либо толкнуть механизм в зелёную зону."
 	for i in range(missions.size()):
 		missions[i].set_selected(i == selected_mission)
 	_refresh_score()
+	_refresh_mission_buttons()
 
 func _grab_release() -> void:
 	var message: String = robot.grab_or_release()
@@ -440,15 +441,33 @@ func _adjust_lift(amount: float) -> void:
 func _on_mission_completed(index: int, points: int) -> void:
 	if completed.has(index):
 		return
+	if game_mode == "time" and time_left <= 0.0:
+		missions[index].reset_mission()
+		status_label.text = "Время вышло — эта попытка не засчитана."
+		return
 	completed[index] = true
 	score += points
-	status_label.text = "Миссия выполнена роботом! +%d очков." % points
-	_refresh_score()
+	if score > best_score:
+		best_score = score
+		_save_best_score()
+	status_label.text = "Миссия выполнена роботом! +%d тренировочных очков." % points
 	if index == selected_mission:
 		mission_label.text += "\n✓ ЗАДАНИЕ ВЫПОЛНЕНО"
+	if team_mode:
+		_next_turn()
+	if route_running and route.size() > 0 and route[0] == index:
+		route.pop_front()
+		_refresh_route()
+		if route.size() > 0:
+			_select_mission(route[0])
+		else:
+			route_running = false
+			status_label.text = "Маршрут завершён! Все запланированные миссии выполнены."
+	_refresh_score()
+	_refresh_mission_buttons()
 
 func _refresh_score() -> void:
-	score_label.text = "СЧЁТ: %d PTS" % score
+	score_label.text = "СЧЁТ: %d PTS   ·   РЕКОРД: %d" % [score, best_score]
 	progress_label.text = "ВЫПОЛНЕНО: %d / %d" % [completed.size(), MISSION_DATA.size()]
 
 func _toggle_turbo() -> void:
@@ -471,13 +490,109 @@ func _reset_round() -> void:
 		mission.reset_mission()
 	completed.clear()
 	score = 0
+	route.clear()
+	route_running = false
+	current_turn = 1
 	time_left = 150.0
 	timer_running = false
 	robot.global_position = Vector3(-13.0, 0.095, 9.2)
 	robot.rotation = Vector3.ZERO
 	robot.velocity = Vector3.ZERO
 	_select_mission(0)
+	_refresh_route()
+	_update_turn_label()
 	status_label.text = "Раунд сброшен. Все 12 заданий снова доступны."
+
+func _set_mode(mode_name: String) -> void:
+	game_mode = mode_name
+	timer_running = false
+	time_left = 150.0
+	for key in mode_buttons.keys():
+		mode_buttons[key].button_pressed = (key == game_mode)
+	var labels := {
+		"training": "TRAINING · свободная практика без лимита",
+		"time": "TIME ATTACK · 02:30 на выполнение миссий",
+		"strategy": "STRATEGY · составь маршрут и выполняй его по порядку",
+		"adventure": "ADVENTURE · исследуй все 12 моделей и собери максимум очков"
+	}
+	mode_label.text = labels.get(game_mode, "TRAINING")
+	_update_timer_label()
+	status_label.text = labels.get(game_mode, "Режим изменён.")
+
+func _set_team_mode(enabled: bool) -> void:
+	team_mode = enabled
+	current_turn = 1
+	if is_instance_valid(team_fields):
+		team_fields.visible = team_mode
+	_update_turn_label()
+	status_label.text = "Командный режим: " + ("2 игрока, ход меняется после каждой миссии." if team_mode else "Соло-режим.")
+
+func _next_turn() -> void:
+	if not team_mode:
+		status_label.text = "Включи TEAM, чтобы переключать игроков."
+		return
+	current_turn = 2 if current_turn == 1 else 1
+	_update_turn_label()
+
+func _update_turn_label() -> void:
+	if not is_instance_valid(turn_label):
+		return
+	if not team_mode:
+		turn_label.text = "SOLO · играет один участник"
+		return
+	var player_name := player_one_input.text.strip_edges() if current_turn == 1 else player_two_input.text.strip_edges()
+	if player_name.is_empty():
+		player_name = "Игрок " + str(current_turn)
+	turn_label.text = "TEAM · сейчас ходит: " + player_name
+
+func _add_to_route() -> void:
+	if route.has(selected_mission):
+		status_label.text = "Эта миссия уже есть в маршруте."
+		return
+	route.append(selected_mission)
+	_refresh_route()
+	status_label.text = "Миссия добавлена в маршрут."
+
+func _start_route() -> void:
+	if route.is_empty():
+		status_label.text = "Сначала добавь хотя бы одну миссию в маршрут."
+		return
+	route_running = true
+	_select_mission(route[0])
+	status_label.text = "Маршрут начат. Робот должен физически выполнить каждую точку по порядку."
+
+func _clear_route() -> void:
+	route.clear()
+	route_running = false
+	_refresh_route()
+	status_label.text = "Маршрут очищен."
+
+func _refresh_route() -> void:
+	if not is_instance_valid(route_label):
+		return
+	if route.is_empty():
+		route_label.text = "Пока пусто — выбери миссию и нажми «В маршрут»."
+		return
+	var names: Array[String] = []
+	for index in route:
+		names.append("%02d %s" % [index + 1, MISSION_DATA[index][0]])
+	route_label.text = ("▶ " if route_running else "") + " → ".join(names)
+
+func _refresh_mission_buttons() -> void:
+	for i in range(mission_buttons.size()):
+		var button := mission_buttons[i]
+		button.text = "%02d ✓" % (i + 1) if completed.has(i) else "%02d" % (i + 1)
+		button.button_pressed = (i == selected_mission)
+
+func _load_best_score() -> void:
+	var config := ConfigFile.new()
+	if config.load("user://bioglow_score.cfg") == OK:
+		best_score = int(config.get_value("scores", "best", 0))
+
+func _save_best_score() -> void:
+	var config := ConfigFile.new()
+	config.set_value("scores", "best", best_score)
+	config.save("user://bioglow_score.cfg")
 
 func _add_robot_part() -> void:
 	beam_count += 1
