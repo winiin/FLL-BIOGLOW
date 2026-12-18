@@ -128,6 +128,9 @@ func _build_world() -> void:
 		if clear:
 			_tree(Vector3(p.x, 0, p.y))
 
+	for glow_pos in [Vector3(-14.0, 0, -7.0), Vector3(-14.0, 0, 5.8), Vector3(14.0, 0, 7.0), Vector3(14.0, 0, -8.0), Vector3(-5.5, 0, 10.0), Vector3(4.5, 0, 10.0), Vector3(5.0, 0, -10.0), Vector3(-2.0, 0, -10.0)]:
+		_glow_plant(glow_pos)
+
 	_box("Robot base", Vector3(-13.0, 0.22, 9.2), Vector3(3.2, 0.4, 2.6), Color("#d64d3f"))
 	_box("Base center", Vector3(-13.0, 0.45, 9.2), Vector3(2.5, 0.08, 1.9), Color("#e5e6d7"))
 
@@ -140,6 +143,24 @@ func _build_missions() -> void:
 		station.mission_completed.connect(_on_mission_completed)
 		add_child(station)
 		missions.append(station)
+
+func _glow_plant(pos: Vector3) -> void:
+	var stem := _cylinder("Bioluminescent stem", pos + Vector3(0, 0.28, 0), 0.045, 0.56, Color("#6caa65"))
+	var stem_mat := StandardMaterial3D.new()
+	stem_mat.albedo_color = Color("#76c86c")
+	stem_mat.emission_enabled = true
+	stem_mat.emission = Color("#2c8f53")
+	stem_mat.emission_energy_multiplier = 0.7
+	stem.material_override = stem_mat
+	for i in range(3):
+		var angle := TAU * float(i) / 3.0
+		var bulb := _sphere("BIOGLOW bulb", pos + Vector3(cos(angle) * 0.22, 0.55 + (i % 2) * 0.08, sin(angle) * 0.22), Vector3(0.16, 0.11, 0.16), Color("#b7f77a"))
+		var bulb_mat := StandardMaterial3D.new()
+		bulb_mat.albedo_color = Color("#b7f77a")
+		bulb_mat.emission_enabled = true
+		bulb_mat.emission = Color("#72ed62")
+		bulb_mat.emission_energy_multiplier = 1.8
+		bulb.material_override = bulb_mat
 
 func _tree(pos: Vector3) -> void:
 	_cylinder("Tree trunk", pos + Vector3(0, 0.95, 0), 0.22, 1.9, Color("#76543a"))
@@ -162,6 +183,18 @@ func _build_hud() -> void:
 	hud = CanvasLayer.new()
 	add_child(hud)
 	var panel := PanelContainer.new()
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color("#091a14eF")
+	panel_style.border_color = Color("#78965f")
+	panel_style.set_border_width_all(1)
+	panel_style.set_corner_radius_all(16)
+	panel_style.shadow_color = Color(0, 0, 0, 0.38)
+	panel_style.shadow_size = 14
+	panel_style.content_margin_left = 12
+	panel_style.content_margin_right = 12
+	panel_style.content_margin_top = 10
+	panel_style.content_margin_bottom = 10
+	panel.add_theme_stylebox_override("panel", panel_style)
 	panel.anchor_left = 1.0
 	panel.anchor_right = 1.0
 	panel.offset_left = -354
@@ -213,6 +246,7 @@ func _build_hud() -> void:
 	for i in range(MISSION_DATA.size()):
 		var mission_button := Button.new()
 		mission_button.text = "%02d" % (i + 1)
+		mission_button.focus_mode = Control.FOCUS_NONE
 		mission_button.toggle_mode = true
 		mission_button.pressed.connect(_select_mission.bind(i))
 		mission_grid.add_child(mission_button)
@@ -313,6 +347,7 @@ func _build_hud() -> void:
 func _add_drive_button(parent: Control, caption: String, direction: String) -> void:
 	var button := Button.new()
 	button.text = caption
+	button.focus_mode = Control.FOCUS_NONE
 	button.custom_minimum_size = Vector2(92, 42)
 	button.focus_mode = Control.FOCUS_NONE
 	button.disabled = direction.is_empty()
@@ -338,6 +373,7 @@ func _add_mode_button(parent: Control, caption: String, mode_name: String) -> vo
 func _add_button(parent: Control, caption: String, action: Callable) -> void:
 	var button := Button.new()
 	button.text = caption
+	button.focus_mode = Control.FOCUS_NONE
 	button.pressed.connect(action)
 	parent.add_child(button)
 
