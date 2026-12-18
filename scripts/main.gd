@@ -176,7 +176,10 @@ func _tree(pos: Vector3) -> void:
 
 func _build_robot() -> void:
 	robot = RobotScript.new()
-	robot.position = Vector3(-13.0, 0.095, 9.2)
+	# Spawn just outside the red launch platform so the robot is not buried
+	# inside the platform mesh at the start of the round.
+	robot.position = Vector3(-10.7, 0.12, 9.2)
+	robot.name = "BIOGLOW_Robot"
 	add_child(robot)
 
 func _build_camera() -> void:
