@@ -573,7 +573,7 @@ func _refresh_route() -> void:
 	if route.is_empty():
 		route_label.text = "Пока пусто — выбери миссию и нажми «В маршрут»."
 		return
-	var names: Array[String] = []
+	var names := PackedStringArray()
 	for index in route:
 		names.append("%02d %s" % [index + 1, MISSION_DATA[index][0]])
 	route_label.text = ("▶ " if route_running else "") + " → ".join(names)
