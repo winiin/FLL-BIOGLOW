@@ -38,6 +38,7 @@ var turn_label: Label
 var route_label: Label
 var mode_label: Label
 var mission_buttons: Array[Button] = []
+var drive_buttons: Dictionary = {"forward": false, "back": false, "left": false, "right": false}
 
 const FIELD_WIDTH := 30.0
 const FIELD_DEPTH := 22.0
@@ -161,11 +162,15 @@ func _build_hud() -> void:
 	hud = CanvasLayer.new()
 	add_child(hud)
 	var panel := PanelContainer.new()
-	panel.position = Vector2(14, 14)
-	panel.custom_minimum_size = Vector2(370, 0)
+	panel.anchor_left = 1.0
+	panel.anchor_right = 1.0
+	panel.offset_left = -354
+	panel.offset_right = -14
+	panel.offset_top = 14
+	panel.custom_minimum_size = Vector2(340, 0)
 	hud.add_child(panel)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(350, 790)
+	scroll.custom_minimum_size = Vector2(320, 680)
 	panel.add_child(scroll)
 	var layout := VBoxContainer.new()
 	layout.add_theme_constant_override("separation", 6)
@@ -274,6 +279,23 @@ func _build_hud() -> void:
 	_add_button(controls, "Опустить манипулятор [V]", func(): _adjust_lift(-0.12))
 	_add_button(controls, "Турбо-моторы", _toggle_turbo)
 
+	var drive_title := Label.new()
+	drive_title.text = "РУЧНОЕ УПРАВЛЕНИЕ"
+	layout.add_child(drive_title)
+	var drive_pad := GridContainer.new()
+	drive_pad.columns = 3
+	drive_pad.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	layout.add_child(drive_pad)
+	_add_drive_button(drive_pad, " ", "")
+	_add_drive_button(drive_pad, "▲ ВПЕРЁД", "forward")
+	_add_drive_button(drive_pad, " ", "")
+	_add_drive_button(drive_pad, "◀", "left")
+	_add_drive_button(drive_pad, "■ СТОП", "stop")
+	_add_drive_button(drive_pad, "▶", "right")
+	_add_drive_button(drive_pad, " ", "")
+	_add_drive_button(drive_pad, "▼ НАЗАД", "back")
+	_add_drive_button(drive_pad, " ", "")
+
 	var timer_row := HBoxContainer.new()
 	layout.add_child(timer_row)
 	_add_button(timer_row, "Старт / пауза таймера", _toggle_timer)
@@ -281,12 +303,29 @@ func _build_hud() -> void:
 	_add_button(layout, "Добавить Technic-балку", _add_robot_part)
 
 	var help := Label.new()
-	help.text = "W/S — ехать  ·  A/D — поворот  ·  F — захват/сброс\nR/T — вылет манипулятора  ·  C/V — поднять/опустить\nМышь — камера  ·  Колесо — масштаб"
+	help.text = "W/S или кнопки — ехать  ·  A/D — поворот  ·  F — захват/сброс\nR/T — вылет манипулятора  ·  C/V — поднять/опустить\nМышь — камера  ·  Колесо — масштаб"
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	layout.add_child(help)
 	_set_mode("training")
 	_set_team_mode(false)
 	_refresh_route()
+
+func _add_drive_button(parent: Control, caption: String, direction: String) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.custom_minimum_size = Vector2(92, 42)
+	button.focus_mode = Control.FOCUS_NONE
+	button.disabled = direction.is_empty()
+	if direction == "stop":
+		button.pressed.connect(func():
+			drive_buttons = {"forward": false, "back": false, "left": false, "right": false}
+			robot.velocity.x = 0.0
+			robot.velocity.z = 0.0
+		)
+	else:
+		button.button_down.connect(func(): drive_buttons[direction] = true)
+		button.button_up.connect(func(): drive_buttons[direction] = false)
+	parent.add_child(button)
 
 func _add_mode_button(parent: Control, caption: String, mode_name: String) -> void:
 	var button := Button.new()
@@ -365,8 +404,8 @@ func _add_field_walls() -> void:
 
 func _process(delta: float) -> void:
 	if is_instance_valid(robot):
-		var horizontal := float(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)) - float(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT))
-		var vertical := float(Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)) - float(Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN))
+		var horizontal := float(Input.is_physical_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT) or drive_buttons["right"]) - float(Input.is_physical_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT) or drive_buttons["left"])
+		var vertical := float(Input.is_physical_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP) or drive_buttons["forward"]) - float(Input.is_physical_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN) or drive_buttons["back"])
 		robot.drive_input = Vector2(horizontal, vertical)
 		robot.turbo_enabled = turbo
 	_update_camera()
