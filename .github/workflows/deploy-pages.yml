@@ -17,37 +17,24 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install Godot and Web export templates
-        uses: chickensoft-games/setup-godot@v2
-        with:
-          version: 4.3.0
-          use-dotnet: false
-          include-templates: true
-
-      - name: Smoke test main scene
-        run: godot --headless --path . --quit-after 3
-
-      - name: Export Web build
+      # The browser game is the root index.html (Three.js).
+      # Do not replace it with the separate Godot prototype export.
+      - name: Prepare static browser game
         run: |
-          mkdir -p build
-          godot --headless --path . --export-release "Web" build/index.html
-
-      - name: Add Pages fallback
-        run: |
-          touch build/.nojekyll
-          cat > build/404.html <<'EOF'
-          <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BIOGLOW</title></head><body style="background:#101a18;color:#e8f2dc;font:16px system-ui;padding:3rem"><h1>BIOGLOW build not found</h1><p>The Web export did not produce the game files.</p></body></html>
-          EOF
+          test -s index.html
+          mkdir -p site
+          cp index.html site/index.html
+          touch site/.nojekyll
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: build
+          path: site
 
   deploy:
     environment:
