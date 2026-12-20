@@ -6,9 +6,9 @@
 /* Reliable touch + mouse controls */
 .drive-pad{position:fixed;z-index:8;left:16px;bottom:16px;display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,54px);gap:6px;padding:10px;background:#091a14eF;border:1px solid #78965f;border-radius:16px;box-shadow:0 12px 35px #0007;touch-action:none;user-select:none}.drive-pad button{border:1px solid #78965f;border-radius:11px;background:#1a3424;color:#f4f8ed;font-size:20px;font-weight:900;touch-action:none;user-select:none}.drive-pad button:active,.drive-pad button.active{background:#c7f36b;color:#172517}.drive-pad .stop{font-size:12px;background:#8d332d;border-color:#d76b5d}.camera-hint{position:fixed;z-index:3;left:16px;bottom:194px;padding:8px 12px;background:#091a14cc;border:1px solid #ffffff25;border-radius:10px;color:#eef6e8;font-size:11px;pointer-events:none}@media(max-width:700px){.drive-pad{left:8px;bottom:8px;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(3,48px);gap:5px;padding:8px}.camera-hint{left:8px;bottom:174px;font-size:10px}}@media(max-width:420px){.camera-hint{display:none}}
 </style></head><body><div id="scene"></div><div class="hud">
-<div class="top"><div class="brand"><b>🌿 BIOGLOW / 3D FIELD</b><small>FIRST LEGO LEAGUE · EXPEDITION SIMULATOR</small></div><div class="pill">FIELD STATUS <b style="color:#c7f36b">● LIVE</b></div></div>
+<div class="top"><div class="brand"><b>🌿 BIOGLOW / 3D FIELD</b><small>FIRST LEGO LEAGUE · EXPEDITION SIMULATOR</small></div><div class="pill">FIELD STATUS <b style="color:#c7f36b">● LIVE</b> · SCORE <b id="scoreValue" style="color:#c7f36b">0</b></div></div>
 <div class="side">
-<section class="panel"><div class="eyebrow">MISSION CONTROL</div><h2 id="missionTitle">01 · Лесной питомник</h2><p id="missionText">Подъедь к модели и выполни тренировочное действие.</p><div class="mission"><button class="btn" id="prev">←</button><div style="text-align:center"><div class="big" id="missionNum">01 / 12</div><small id="missionPoints">25 TRAINING PTS</small></div><button class="btn" id="next">→</button></div><div class="row" style="margin-top:10px"><button class="btn primary" id="complete">Выполнить миссию</button><button class="btn" id="reset">Сброс робота</button></div><p id="status">Робот на базе · ожидание команды</p></section>
+<section class="panel"><div class="eyebrow">MISSION CONTROL</div><h2 id="missionTitle">01 · Лесной питомник</h2><p id="missionText">Подъедь к модели и выполни тренировочное действие.</p><div class="mission"><button class="btn" id="prev">←</button><div style="text-align:center"><div class="big" id="missionNum">01 / 12</div><small id="missionPoints">25 TRAINING PTS</small></div><button class="btn" id="next">→</button></div><div class="row" style="margin-top:10px"><button class="btn primary" id="complete">Захватить предмет (F)</button><button class="btn" id="reset">Сброс робота</button></div><p id="status">Робот на базе · ожидание команды</p></section>
 <section class="panel"><div class="eyebrow">ROBOT LAB</div><h2>Конфигурация робота</h2><div class="row"><button class="btn active" id="chassis">Шасси</button><button class="btn" id="arm">Манипулятор</button><button class="btn" id="tool">Захват</button></div><p id="buildInfo">Базовое шасси · 2 мотора · дифференциальный привод</p><div class="row"><button class="btn" id="addPart">＋ Добавить деталь</button><button class="btn" id="clearParts">Очистить сборку</button></div><p id="partCount">Деталей: 0</p></section>
 <section class="panel"><div class="eyebrow">GOD-ENGINEER / OVERPOWERED</div><h2>Режимы песочницы</h2>
 <div class="power"><label for="god">Автовыравнивание / магниты</label><input class="switch" id="god" type="checkbox" checked></div>
@@ -19,7 +19,7 @@
 </section>
 <section class="panel"><div class="eyebrow">CAMERA / FIELD</div><div class="row"><button class="btn active" id="orbit">Орбита</button><button class="btn" id="topview">Вид сверху</button><button class="btn" id="cinema">Кино</button></div><p>Колесо мыши — масштаб · перетаскивание — вращение камеры</p><button class="btn" id="home" style="width:100%">Вернуться на сайт AETHER</button></section>
 </div>
-<div class="panel help"><b>УПРАВЛЕНИЕ</b><br>WASD / стрелки — движение · Q / E — поворот · Space — стоп · мышь — камера<br><span style="color:#bdcbbb">Симуляция работает в браузере; физика и модели упрощённые.</span></div>
+<div class="panel help"><b>УПРАВЛЕНИЕ</b><br>WASD / стрелки — движение · Q / E — поворот · F — захват / доставка · Space — стоп<br><span style="color:#bdcbbb">Симуляция работает в браузере; физика и модели упрощённые.</span></div>
 </div><div class="camera-hint">КАМЕРА: перетаскивай поле · колесо — масштаб · правой кнопкой — сдвиг</div><div class="drive-pad" id="drivePad" aria-label="Управление роботом"><span></span><button type="button" data-drive="w">▲</button><span></span><button type="button" data-drive="a">◀</button><button type="button" class="stop" data-drive="stop">STOP</button><button type="button" data-drive="d">▶</button><span></span><button type="button" data-drive="s">▼</button><span></span></div><div class="toast" id="toast"></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script><script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
@@ -42,7 +42,7 @@ const lab=new THREE.Group();scene.add(lab);box(lab,7,.55,-5,6,1.1,4,sand);box(la
 for(let i=0;i<4;i++){let p=box(scene,-10+i*1.5,.25,-5,1.2,.5,2,soil);for(let j=0;j<3;j++){let stem=box(scene,-10+i*1.5,.8,-5+(j-1)*.45,.08,.8,.08,green);let leaf=new THREE.Mesh(new THREE.SphereGeometry(.25,8,6),lime);leaf.position.set(-10+i*1.5,.95,-5+(j-1)*.45);leaf.scale.set(1,.35,.5);scene.add(leaf)}}
 // mission stations with themed 3D mechanisms
 const missionNames=['Лесной питомник','Восстановление почвы','Опыление растений','Защита среды обитания','Сбор семян','Водный маршрут','Мониторинг биоразнообразия','Перемещение опылителя','Анализ образца','Восстановление леса','Очистка природной зоны','Экспедиция завершена'];
-const descriptions=['Доставь саженцы в зону посадки.','Перемести образец почвы к лаборатории.','Активируй механизм опыления.','Верни защитный элемент на место.','Доставь семенной объект в контейнер.','Доберись до береговой станции по мосту.','Активируй исследовательский датчик.','Перемести модель опылителя к цветку.','Помести образец в лабораторную ячейку.','Подними модель дерева в вертикальное положение.','Перемести объект в пункт сбора.','Верни робота на базу.'];
+const descriptions=['Захвати саженцы и доставь контейнер в зелёную зону питомника.','Подними пробу почвы и отвези её в отмеченную зону лаборатории.','Захвати модель опылителя и доставь её к цветочной станции.','Перемести защитную панель в зону восстановления среды обитания.','Доставь контейнер с семенами в зелёную зону сбора.','Перевези водный образец на береговую контрольную точку.','Доставь исследовательский датчик к зоне мониторинга.','Перемести модель опылителя к отмеченному цветку.','Доставь образец в лабораторную ячейку.','Перевези саженец к точке восстановления леса.','Собери объект и доставь его в пункт очистки.','Верни робота на стартовую базу, чтобы завершить экспедицию.'];
 const points=[25,30,20,25,20,30,15,25,20,30,15,20],spots=[[-11,7],[-8,1],[-2,7],[3,7],[10,6],[12,0],[9,2],[2,-8],[-4,-8],[-10,-7],[1,1],[0,9]];
 const stations=[];
 function stationModel(i,x,z){let g=new THREE.Group();g.position.set(x,.2,z);scene.add(g);const base=box(g,0,.18,0,1.8,.36,1.45,grey);box(g,0,.42,0,1.35,.12,1.05,white);
@@ -59,18 +59,98 @@ const base=box(scene,-13,.25,9,3.2,.5,2.4,red);box(scene,-13,.54,9,2.6,.12,1.8,b
 // LEGO robot assembly
 const robot=new THREE.Group();robot.name='AETHER_LEGO_Technic_Robot';scene.add(robot);robot.position.set(-10.1,.2,6.7);const chassis=new THREE.Group();robot.add(chassis);box(chassis,0,.35,0,1.55,.42,1.25,white);box(chassis,0,.6,0,.95,.16,.8,red);for(let s of [-1,1])for(let z of [-.42,.42]){let wheel=new THREE.Mesh(new THREE.CylinderGeometry(.27,.27,.18,20),black);wheel.rotation.z=Math.PI/2;wheel.position.set(s*.83,.28,z);wheel.castShadow=true;robot.add(wheel);let hub=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.19,16),grey);hub.rotation.z=Math.PI/2;hub.position.copy(wheel.position);robot.add(hub)}box(robot,0,.94,0,.35,.55,.35,grey);box(robot,0,1.28,0,.13,.2,.13,lime);const beacon=new THREE.Mesh(new THREE.SphereGeometry(.19,16,12),glow);beacon.position.set(0,1.48,0);robot.add(beacon);box(robot,0,.38,.78,1.42,.2,.16,red);box(robot,0,.38,-.78,1.42,.2,.16,grey);
 let armGroup=new THREE.Group();armGroup.position.set(0,1.05,.3);robot.add(armGroup);box(armGroup,0,.55,0,.16,1.15,.16,lime);box(armGroup,0,1.12,.25,.85,.13,.18,grey);for(let s of [-1,1])box(armGroup,s*.37,1,.38,.1,.35,.1,red);
-let robotSpeed=0,angle=0,parts=0,selected=0,completed=new Set(),keys={};function toast(s){let t=document.querySelector('#toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1900)}
-function choose(i){selected=(i+12)%12;document.querySelector('#missionTitle').textContent=String(selected+1).padStart(2,'0')+' · '+missionNames[selected];document.querySelector('#missionText').textContent=descriptions[selected];document.querySelector('#missionNum').textContent=String(selected+1).padStart(2,'0')+' / 12';document.querySelector('#missionPoints').textContent=points[selected]+' TRAINING PTS';stations.forEach((s,j)=>s.marker.material.opacity=j===selected?.62:.16);if(document.querySelector('#teleport').checked){robot.position.set(spots[selected][0],.2,spots[selected][1]);toast('Телепорт к миссии '+(selected+1))}}
+
+const goalSpots=[[-7.8,7.5],[-4.4,-.6],[.5,8.8],[5.8,6.2],[12.4,8.5],[14,0.6],[9.4,4.8],[4,-7.7],[-2.2,-8.8],[-8.8,-4.5],[3.5,2],[-13,9]];
+const payloads=[],goalZones=[];
+function makePayload(i){
+ const g=new THREE.Group();
+ box(g,0,.09,0,.82,.18,.72,grey);
+ if(i===0||i===9){box(g,0,.22,0,.58,.12,.5,soil);for(let j=0;j<3;j++){const x=(j-1)*.2;const stem=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,.54,8),green);stem.position.set(x,.52,0);g.add(stem);const leaf=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),lime);leaf.position.set(x+.12,.68,.04);leaf.scale.set(1,.38,.55);g.add(leaf)}}
+ else if(i===1||i===8){box(g,0,.24,0,.62,.2,.56,black);const sample=new THREE.Mesh(new THREE.SphereGeometry(.25,16,12),soil);sample.position.set(0,.52,0);g.add(sample);box(g,.25,.4,.22,.12,.32,.1,grey)}
+ else if(i===2||i===7){const body=new THREE.Mesh(new THREE.SphereGeometry(.22,14,10),mat(0xe8c34f));body.position.y=.42;g.add(body);for(const side of [-1,1]){const wing=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),glow);wing.position.set(side*.25,.52,0);wing.scale.set(1,.25,1.4);g.add(wing)}}
+ else if(i===3){box(g,0,.45,0,.72,.72,.16,red);box(g,0,.5,.1,.38,.35,.04,white)}
+ else if(i===4){for(let j=0;j<5;j++){const seed=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),j%2?soil:lime);seed.position.set((j%3-.9)*.23,.34+Math.floor(j/3)*.15,(j%2-.5)*.22);g.add(seed)}}
+ else if(i===5){const bottle=new THREE.Mesh(new THREE.CylinderGeometry(.22,.27,.64,16),water);bottle.position.y=.48;g.add(bottle);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.13,12),red);cap.position.y=.86;g.add(cap)}
+ else if(i===6){box(g,0,.42,0,.48,.65,.42,black);const sensor=new THREE.Mesh(new THREE.SphereGeometry(.22,14,10),glow);sensor.position.y=.83;g.add(sensor);box(g,0,.83,.22,.12,.08,.12,white)}
+ else if(i===10){const can=new THREE.Mesh(new THREE.CylinderGeometry(.2,.25,.62,14),mat(0x7db8a9,.35));can.position.y=.46;g.add(can);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.1,12),red);cap.position.y=.82;g.add(cap)}
+ else {box(g,0,.35,0,.5,.52,.5,lime);box(g,0,.68,0,.18,.2,.18,red)}
+ const halo=new THREE.Mesh(new THREE.TorusGeometry(.48,.035,8,24),glow);halo.rotation.x=Math.PI/2;halo.position.y=.2;g.add(halo);
+ return g;
+}
+function makeGoal(i){
+ const g=new THREE.Group();
+ const disk=new THREE.Mesh(new THREE.CylinderGeometry(1.02,1.02,.09,32),mat(0x294c35,.55));disk.position.y=.035;g.add(disk);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(.86,.075,10,36),glow);ring.rotation.x=Math.PI/2;ring.position.y=.12;g.add(ring);
+ const center=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.06,20),lime);center.position.y=.11;g.add(center);
+ g.position.set(goalSpots[i][0],0,goalSpots[i][1]);scene.add(g);g.visible=false;return g;
+}
+for(let i=0;i<12;i++){
+ const p=makePayload(i);p.position.set(spots[i][0]+.55,.24,spots[i][1]+1.35);scene.add(p);p.visible=false;payloads.push(p);
+ goalZones.push(makeGoal(i));
+}
+
+let robotSpeed=0,angle=0,parts=0,selected=0,completed=new Set(),keys={},carriedMission=null,totalScore=0;function toast(s){let t=document.querySelector('#toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1900)}
+function updateMissionUI(){
+ const done=completed.has(selected),isFinal=selected===11,carrying=carriedMission===selected;
+ document.querySelector('#missionTitle').textContent=String(selected+1).padStart(2,'0')+' · '+missionNames[selected];
+ document.querySelector('#missionNum').textContent=String(selected+1).padStart(2,'0')+' / 12';
+ document.querySelector('#missionPoints').textContent=points[selected]+' PTS · ГОТОВО '+completed.size+'/12';
+ document.querySelector('#missionText').textContent=done?'Задание выполнено. Выбери следующую миссию.':isFinal?'Верни робота на стартовую базу и нажми F в зелёной зоне.':carrying?'Груз закреплён на роботе. Доставь его в светящуюся зелёную зону и нажми F.':descriptions[selected]+' Подъедь к отмеченному предмету и нажми F.';
+ const action=document.querySelector('#complete');action.disabled=done;action.textContent=done?'✓ Выполнено':(isFinal?'Завершить экспедицию (F)':carrying?'Разгрузить в зоне (F)':'Захватить предмет (F)');
+ document.querySelector('#scoreValue').textContent=totalScore;
+ document.querySelector('#status').textContent=done?'Миссия завершена · '+completed.size+'/12':isFinal?'Финал: возвращение на базу':carrying?'Груз на манипуляторе · цель отмечена зелёным':'Подбери груз рядом со станцией';
+}
+function choose(i){
+ const next=(i+12)%12;
+ if(carriedMission!==null&&next!==selected){toast('Сначала доставь текущий груз в зелёную зону');return}
+ selected=next;
+ document.querySelector('#missionText').textContent=descriptions[selected];
+ stations.forEach((s,j)=>s.marker.material.opacity=j===selected?.62:.16);
+ payloads.forEach((p,j)=>{if(p.parent!==robot)p.visible=j===selected&&!completed.has(j)});
+ goalZones.forEach((z,j)=>z.visible=j===selected&&!completed.has(j));
+ if(document.querySelector('#teleport').checked&&!completed.has(selected)){
+  const p=payloads[selected].position;robot.position.set(p.x+1.9,.2,p.z-.5);robot.rotation.y=Math.atan2(p.x-robot.position.x,p.z-robot.position.z);toast('Тренировочный телепорт к миссии '+(selected+1));
+ }
+ updateMissionUI();
+}
+function finishMission(){
+ completed.add(selected);totalScore+=points[selected];
+ if(payloads[selected].parent===robot)robot.remove(payloads[selected]);
+ payloads[selected].visible=false;goalZones[selected].visible=false;carriedMission=null;
+ updateMissionUI();toast('Миссия '+(selected+1)+' выполнена · +'+points[selected]+' очков');
+}
+function interact(){
+ if(completed.has(selected)){toast('Эта миссия уже выполнена');return}
+ if(selected===11){
+  const d=Math.hypot(robot.position.x-goalSpots[11][0],robot.position.z-goalSpots[11][1]);
+  if(d>2.25){toast('До стартовой базы ещё '+d.toFixed(1)+' м');return}
+  finishMission();return;
+ }
+ if(carriedMission!==null&&carriedMission!==selected){toast('Сначала доставь текущий груз');return}
+ if(carriedMission===selected){
+  const d=Math.hypot(robot.position.x-goalSpots[selected][0],robot.position.z-goalSpots[selected][1]);
+  if(d>2.35){toast('Подъедь к зелёной зоне доставки · '+d.toFixed(1)+' м');return}
+  finishMission();return;
+ }
+ const p=payloads[selected],world=new THREE.Vector3();p.getWorldPosition(world);
+ const d=Math.hypot(robot.position.x-world.x,robot.position.z-world.z);
+ if(d>2.65){toast('Подъедь к предмету · расстояние '+d.toFixed(1)+' м');return}
+ scene.remove(p);robot.add(p);p.position.set(0,.72,1.06);p.rotation.set(0,0,0);p.scale.setScalar(.82);
+ carriedMission=selected;updateMissionUI();toast('Груз захвачен · доставь его в зелёную зону');
+}
 document.querySelector('#prev').onclick=()=>choose(selected-1);document.querySelector('#next').onclick=()=>choose(selected+1);
-document.querySelector('#complete').onclick=()=>{if(completed.has(selected)){toast('Миссия уже отмечена');return}const s=stations[selected];let d=robot.position.distanceTo(new THREE.Vector3(s.x,.2,s.z));if(d>3.5&&!document.querySelector('#ghost').checked){toast('Подъедь ближе к модели — дистанция '+d.toFixed(1)+' м');return}completed.add(selected);document.querySelector('#status').textContent='Миссия '+(selected+1)+' отмечена · +'+points[selected]+' тренировочных очков';document.querySelector('#complete').textContent='✓ Выполнено ('+completed.size+'/12)';toast('Миссия завершена · +'+points[selected]+' pts');};
-document.querySelector('#reset').onclick=()=>{robot.position.set(-10.1,.2,6.7);robot.rotation.y=0;robotSpeed=0;controls.target.set(-10.1,1,6.7);toast('Робот возвращён на стартовую позицию')};
+document.querySelector('#complete').onclick=interact;
+document.querySelector('#reset').onclick=()=>{
+ if(carriedMission!==null){const p=payloads[carriedMission];robot.remove(p);scene.add(p);p.position.set(spots[carriedMission][0]+.55,.24,spots[carriedMission][1]+1.35);p.scale.setScalar(1);p.rotation.set(0,0,0);p.visible=carriedMission===selected;carriedMission=null}
+ robot.position.set(-10.1,.2,6.7);robot.rotation.y=0;robotSpeed=0;controls.target.set(-10.1,1,6.7);updateMissionUI();toast('Робот возвращён на стартовую позицию');
+};
 document.querySelector('#god').onchange=e=>toast(e.target.checked?'God-Engineer включён':'God-Engineer выключен');document.querySelector('#turbo').onchange=e=>toast(e.target.checked?'Гипер-моторы ×3':'Стандартная мощность');document.querySelector('#ghost').onchange=e=>toast(e.target.checked?'Столкновения отключены':'Столкновения включены');document.querySelector('#slow').onchange=e=>toast(e.target.checked?'Время замедлено':'Обычное время');
 document.querySelector('#chassis').onclick=()=>{armGroup.visible=true;document.querySelector('#buildInfo').textContent='Базовое шасси · 2 мотора · дифференциальный привод'};document.querySelector('#arm').onclick=()=>{armGroup.visible=true;armGroup.rotation.x=.35;document.querySelector('#buildInfo').textContent='Подъёмный манипулятор · усиленная балка · шарнир'};document.querySelector('#tool').onclick=()=>{armGroup.visible=true;armGroup.rotation.x=0;document.querySelector('#buildInfo').textContent='Передний захват · сменный рабочий инструмент'};document.querySelector('#addPart').onclick=()=>{parts++;let p=box(robot,(Math.random()-.5)*.8,1.25+Math.random()*.35,(Math.random()-.5)*.7,.22,.22,.22,[red,lime,grey,black][parts%4]);p.rotation.set(Math.random(),Math.random(),Math.random());document.querySelector('#partCount').textContent='Деталей: '+parts;toast('Деталь добавлена в прототип сборки')};document.querySelector('#clearParts').onclick=()=>{robot.children.filter(o=>o.userData.added).forEach(o=>robot.remove(o));parts=0;document.querySelector('#partCount').textContent='Деталей: 0';toast('Дополнительные детали очищены')};
 // mark added parts
 const addBtn=document.querySelector('#addPart');addBtn.onclick=()=>{parts++;let p=box(robot,(Math.random()-.5)*.8,1.25+Math.random()*.35,(Math.random()-.5)*.7,.22,.22,.22,[red,lime,grey,black][parts%4]);p.userData.added=true;p.rotation.set(Math.random(),Math.random(),Math.random());document.querySelector('#partCount').textContent='Деталей: '+parts};
 document.querySelector('#orbit').onclick=()=>{controls.enabled=true;camera.position.set(robot.position.x+12,robot.position.y+14,robot.position.z+16);controls.target.copy(robot.position).add(new THREE.Vector3(0,.8,0))};document.querySelector('#topview').onclick=()=>{camera.position.set(0,32,.1);controls.target.set(0,0,0)};document.querySelector('#cinema').onclick=()=>{camera.position.set(-18,13,18);controls.target.set(0,1,0)};document.querySelector('#home').onclick=()=>location.href='https://github.com/winiin/FLL-BIOGLOW';
 document.querySelector('#teleport').onchange=()=>{if(document.querySelector('#teleport').checked)choose(selected)};
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(e.key.toLowerCase()))e.preventDefault()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='f'&&!e.repeat){e.preventDefault();interact();return}keys[k]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 // On-screen drive controls: work with mouse, touch and keyboard.
 const drivePad=document.querySelector('#drivePad');
 function releaseDrive(key,button){if(key&&key!=='stop')keys[key]=false;if(button)button.classList.remove('active')}
@@ -83,6 +163,9 @@ drivePad.querySelectorAll('button').forEach(button=>{
 addEventListener('blur',()=>{Object.keys(keys).forEach(k=>keys[k]=false);drivePad.querySelectorAll('button').forEach(b=>b.classList.remove('active'));});
 // Keep the robot movement smooth; grid snapping made it stutter while driving.
 
-const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);if(document.querySelector('#slow').checked)dt*=.25;let turbo=document.querySelector('#turbo').checked?3:1;let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),turn=(keys.a||keys.arrowleft?1:0)-(keys.d||keys.arrowright?1:0);if(keys.q)turn=1;if(keys.e)turn=-1;if(keys[' '])forward=0;robot.rotation.y+=turn*dt*2.3;let speed=forward*dt*5*turbo;robot.position.x+=Math.sin(robot.rotation.y)*speed;robot.position.z+=Math.cos(robot.rotation.y)*speed;robot.position.x=THREE.MathUtils.clamp(robot.position.x,-17,17);robot.position.z=THREE.MathUtils.clamp(robot.position.z,-12,12);if(document.querySelector('#ghost').checked){/* sandbox mode: environment collision checks bypassed */}controls.update();renderer.render(scene,camera)}
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);if(document.querySelector('#slow').checked)dt*=.25;let turbo=document.querySelector('#turbo').checked?3:1;let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),turn=(keys.a||keys.arrowleft?1:0)-(keys.d||keys.arrowright?1:0);if(keys.q)turn=1;if(keys.e)turn=-1;if(keys[' '])forward=0;robot.rotation.y+=turn*dt*2.3;let speed=forward*dt*5*turbo;
+ let nx=THREE.MathUtils.clamp(robot.position.x+Math.sin(robot.rotation.y)*speed,-17,17),nz=THREE.MathUtils.clamp(robot.position.z+Math.cos(robot.rotation.y)*speed,-12,12);
+ let blocked=false;if(!document.querySelector('#ghost').checked){for(const st of stations){if(Math.hypot(nx-st.x,nz-st.z)<.82){blocked=true;break}}}
+ if(!blocked){robot.position.x=nx;robot.position.z=nz}controls.update();renderer.render(scene,camera)}
 animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});choose(0);
 </script></body></html>
