@@ -70,7 +70,8 @@ func _ready() -> void:
 	_build_camera()
 	_build_hud()
 	_build_drive_overlay()
-	_camera_robot()
+	# Start with the entire competition field visible; robot-follow is an optional camera mode.
+	_camera_overview()
 	_select_mission(0)
 	set_process(true)
 
@@ -550,17 +551,18 @@ func _input(event: InputEvent) -> void:
 				robot.velocity.z = 0.0
 
 func _camera_overview() -> void:
-	camera_target = Vector3.ZERO
-	orbit_distance = 38.0
-	orbit_angle = 0.62
-	orbit_pitch = 0.83
+	# The HUD occupies the right side, so bias the field slightly left in the viewport.
+	camera_target = Vector3(-2.0, 0.0, 0.0)
+	orbit_distance = 43.0
+	orbit_angle = 0.58
+	orbit_pitch = 0.88
 	_update_camera()
 
 func _camera_robot() -> void:
 	if not is_instance_valid(robot):
 		return
 	camera_target = robot.global_position + Vector3(0, 0.7, 0)
-	orbit_distance = 12.0
+	orbit_distance = 16.0
 	orbit_pitch = 0.55
 	_update_camera()
 
