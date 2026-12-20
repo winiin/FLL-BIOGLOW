@@ -106,7 +106,7 @@ function choose(i){
  selected=next;
  document.querySelector('#missionText').textContent=descriptions[selected];
  stations.forEach((s,j)=>s.marker.material.opacity=j===selected?.62:.16);
- payloads.forEach((p,j)=>{if(p.parent!==robot)p.visible=j===selected&&!completed.has(j)});
+ payloads.forEach((p,j)=>{if(p.parent!==robot)p.visible=j===selected&&!completed.has(j)&&j!==11});
  goalZones.forEach((z,j)=>z.visible=j===selected&&!completed.has(j));
  if(document.querySelector('#teleport').checked&&!completed.has(selected)){
   const p=payloads[selected].position;robot.position.set(p.x+1.9,.2,p.z-.5);robot.rotation.y=Math.atan2(p.x-robot.position.x,p.z-robot.position.z);toast('Тренировочный телепорт к миссии '+(selected+1));
