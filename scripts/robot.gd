@@ -46,6 +46,31 @@ func _build_chassis() -> void:
 	add_child(beacon)
 	_make_box("Front bumper", Vector3(0, 0.36, -0.8), Vector3(1.55, 0.18, 0.16), Color("#8b999c"))
 	_make_box("Rear bumper", Vector3(0, 0.36, 0.78), Vector3(1.55, 0.18, 0.16), Color("#8b999c"))
+	# High-contrast locator ring makes the playable robot easy to find in overview.
+	var locator := MeshInstance3D.new()
+	locator.name = "Robot locator ring"
+	var locator_mesh := TorusMesh.new()
+	locator_mesh.inner_radius = 1.02
+	locator_mesh.outer_radius = 1.13
+	locator.mesh = locator_mesh
+	locator.rotation.x = PI / 2.0
+	locator.position.y = 0.12
+	var locator_material := StandardMaterial3D.new()
+	locator_material.albedo_color = Color("#f5df55")
+	locator_material.emission_enabled = true
+	locator_material.emission = Color("#f5c928")
+	locator_material.emission_energy_multiplier = 1.4
+	locator.material_override = locator_material
+	add_child(locator)
+	# Front lamps mark the robot nose when the full field is shown.
+	for x in [-0.48, 0.48]:
+		var lamp := _make_box("Front locator lamp", Vector3(x, 0.52, -0.91), Vector3(0.2, 0.12, 0.06), Color("#b7f77a"))
+		var lamp_material := StandardMaterial3D.new()
+		lamp_material.albedo_color = Color("#b7f77a")
+		lamp_material.emission_enabled = true
+		lamp_material.emission = Color("#72ed62")
+		lamp_material.emission_energy_multiplier = 1.6
+		lamp.material_override = lamp_material
 	for x in [-0.48, 0.48]:
 		for z in [-0.34, 0.34]:
 			_make_box("Technic cross beam", Vector3(x, 0.72, z), Vector3(0.12, 0.12, 0.92), Color("#a6b2b0"))
