@@ -168,4 +168,109 @@ const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);
  let blocked=false;if(!document.querySelector('#ghost').checked){for(const st of stations){if(Math.hypot(nx-st.x,nz-st.z)<.82){blocked=true;break}}}
  if(!blocked){robot.position.x=nx;robot.position.z=nz}controls.update();renderer.render(scene,camera)}
 animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});choose(0);
-</script></body></html>
+window.__BIOGLOW_READY__=true;const emergency=document.querySelector('#fallbackCanvas');if(emergency)emergency.style.display='none';
+</script>
+<script>
+(()=> {
+ let started=false, canvas,ctx,robot={x:-10.1,z:6.7,a:0},keys={},selected=0,carried=false,completed=new Set(),score=0,last=0;
+ const names=['Лесной питомник','Восстановление почвы','Опыление растений','Защита среды обитания','Сбор семян','Водный маршрут','Мониторинг биоразнообразия','Перемещение опылителя','Анализ образца','Восстановление леса','Очистка природной зоны','Экспедиция завершена'];
+ const desc=['Забери саженцы и доставь их в зелёную зону.','Забери пробу почвы и доставь в лабораторию.','Перевези модель опылителя к цветочной станции.','Доставь защитную панель в зону восстановления.','Отвези контейнер с семенами в зону сбора.','Перевези водный образец на береговую точку.','Доставь датчик к зоне мониторинга.','Перемести опылителя к отмеченному цветку.','Доставь образец в лабораторную ячейку.','Перевези саженец к точке восстановления леса.','Доставь собранный объект в пункт очистки.','Верни робота на стартовую базу.'];
+ const pts=[25,30,20,25,20,30,15,25,20,30,15,20];
+ const spots=[[-11,7],[-8,1],[-2,7],[3,7],[10,6],[12,0],[9,2],[2,-8],[-4,-8],[-10,-7],[1,1],[0,9]];
+ const goals=[[-7.8,7.5],[-4.4,-.6],[.5,8.8],[5.8,6.2],[12.4,8.5],[14,.6],[9.4,4.8],[4,-7.7],[-2.2,-8.8],[-8.8,-4.5],[3.5,2],[-13,9]];
+ function ui(id){return document.getElementById(id)}
+ function notify(t){const el=ui('toast');if(!el)return;el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1800)}
+ function update(){
+  ui('missionTitle').textContent=String(selected+1).padStart(2,'0')+' · '+names[selected];
+  ui('missionNum').textContent=String(selected+1).padStart(2,'0')+' / 12';
+  ui('missionPoints').textContent=pts[selected]+' PTS · ГОТОВО '+completed.size+'/12';
+  ui('missionText').textContent=completed.has(selected)?'Миссия выполнена. Выбери следующую.':selected===11?'Вернись на стартовую базу и нажми F.':carried?'Груз на роботе. Доставь его в светящуюся зелёную зону и нажми F.':desc[selected]+' Подъедь к предмету и нажми F.';
+  ui('complete').disabled=completed.has(selected);
+  ui('complete').textContent=completed.has(selected)?'✓ Выполнено':selected===11?'Завершить экспедицию (F)':carried?'Доставить груз (F)':'Захватить предмет (F)';
+  ui('status').textContent=completed.has(selected)?'Выполнено · '+completed.size+'/12':selected===11?'Вернись на базу':carried?'Груз на манипуляторе · цель подсвечена':'Подъедь к предмету и нажми F';
+  ui('scoreValue').textContent=score;
+ }
+ function choose(n){if(carried&&n!==selected){notify('Сначала доставь груз');return}selected=(n+12)%12;update()}
+ function action(){
+  if(completed.has(selected))return;
+  if(selected===11){
+   const d=Math.hypot(robot.x+13,robot.z-9);
+   if(d>2.6){notify('До базы ещё '+d.toFixed(1)+' м');return}
+  } else if(!carried){
+   const p=spots[selected],d=Math.hypot(robot.x-(p[0]+.55),robot.z-(p[1]+1.35));
+   if(d>2.8){notify('Подъедь к грузу · '+d.toFixed(1)+' м');return}
+   carried=true;update();notify('Груз захвачен! Езжай к зелёной зоне.');return;
+  } else {
+   const g=goals[selected],d=Math.hypot(robot.x-g[0],robot.z-g[1]);
+   if(d>2.8){notify('Подъедь к зелёной зоне · '+d.toFixed(1)+' м');return}
+  }
+  completed.add(selected);score+=pts[selected];carried=false;update();notify('Миссия выполнена · +'+pts[selected]+' очков');
+ }
+ function setup(){
+  if(started||window.__BIOGLOW_READY__)return;started=true;
+  const root=ui('scene');canvas=document.createElement('canvas');canvas.id='fallbackCanvas';canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:2;display:block';root.appendChild(canvas);ctx=canvas.getContext('2d');
+  ui('status').textContent='Резервный игровой режим · управление доступно';
+  ui('prev').onclick=()=>choose(selected-1);ui('next').onclick=()=>choose(selected+1);ui('complete').onclick=action;
+  ui('reset').onclick=()=>{robot={x:-10.1,z:6.7,a:0};carried=false;update();notify('Робот на базе')};
+  window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='f'&&!e.repeat){e.preventDefault();action();return}keys[k]=true;if(k.startsWith('arrow')||k===' ')e.preventDefault()});
+  window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+  const pad=ui('drivePad');
+  pad.querySelectorAll('button').forEach(b=>{
+   const k=b.dataset.drive;
+   const release=()=>{if(k==='stop'){keys={};return}keys[k]=false};
+   b.addEventListener('pointerdown',e=>{e.preventDefault();if(k==='stop'){keys={};return}keys[k]=true});
+   ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,release));
+  });
+  window.addEventListener('blur',()=>keys={});
+  ui('chassis').onclick=()=>{ui('buildInfo').textContent='Шасси · 2 мотора · дифференциальный привод'};
+  ui('arm').onclick=()=>{ui('buildInfo').textContent='Манипулятор · подъёмная балка'};
+  ui('tool').onclick=()=>{ui('buildInfo').textContent='Захват · инструмент для переноса образцов'};
+  ui('addPart').onclick=()=>{ui('partCount').textContent='Деталей: 1 · резервный режим'};
+  ui('clearParts').onclick=()=>{ui('partCount').textContent='Деталей: 0'};
+  ui('orbit').onclick=ui('topview').onclick=ui('cinema').onclick=()=>notify('Камера фиксирована в резервном режиме');
+  ui('home').onclick=()=>location.href='https://github.com/winiin/FLL-BIOGLOW';
+  update();requestAnimationFrame(frame);
+ }
+ function frame(t){
+  if(!canvas||!canvas.isConnected)return;
+  const dpr=Math.min(devicePixelRatio||1,2),w=innerWidth,h=innerHeight;
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  ctx.fillStyle='#91c8e8';ctx.fillRect(0,0,w,h);
+  const scale=Math.min((w-36)/42,(h-36)/34),cx=w/2,cy=h/2;
+  const sx=x=>cx+x*scale,sy=z=>cy-z*scale;
+  ctx.fillStyle='#8fae6b';ctx.fillRect(sx(-19),sy(15),38*scale,30*scale);
+  ctx.fillStyle='#b4c987';ctx.fillRect(sx(-14.5),sy(10.5),29*scale,21*scale);
+  ctx.strokeStyle='#7da36b';ctx.lineWidth=1;for(let x=-14;x<=14;x+=2){ctx.beginPath();ctx.moveTo(sx(x),sy(10));ctx.lineTo(sx(x),sy(-10));ctx.stroke()}
+  ctx.strokeStyle='#48aebc';ctx.lineWidth=3.6*scale;ctx.beginPath();ctx.moveTo(sx(-5),sy(-15));ctx.bezierCurveTo(sx(-2),sy(-7),sx(-4),sy(0),sx(-2),sy(15));ctx.stroke();
+  for(let i=0;i<24;i++){const x=-18+(i*7.31%36),z=-14+(i*11.7%28);if(Math.abs(x)<14&&Math.abs(z)<10)continue;ctx.fillStyle='#79563b';ctx.fillRect(sx(x)-2,sy(z)-2,4,4);ctx.fillStyle='#285637';ctx.beginPath();ctx.arc(sx(x),sy(z),Math.max(4,scale*.55),0,Math.PI*2);ctx.fill()}
+  ctx.fillStyle='#d0bd91';ctx.fillRect(sx(4),sy(-3),6*scale,4*scale);
+  ctx.fillStyle='#e8e9dc';ctx.fillRect(sx(4.2),sy(-3.2),5.6*scale,3.6*scale);
+  spots.forEach((p,i)=>{
+   const done=completed.has(i);ctx.fillStyle=done?'#526b54':'#66777b';ctx.fillRect(sx(p[0]-.9),sy(p[1]+.72),1.8*scale,1.45*scale);
+   ctx.fillStyle=done?'#a6c1a3':i===selected?'#e4fa86':'#d94b3e';ctx.beginPath();ctx.arc(sx(p[0]),sy(p[1]),Math.max(5,scale*.32),0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#fff';ctx.font='bold '+Math.max(9,scale*.35)+'px Arial';ctx.textAlign='center';ctx.fillText(String(i+1),sx(p[0]),sy(p[1])+.35*scale);
+   if(i===selected&&!done&&!carried){ctx.fillStyle='#b8e36a';ctx.beginPath();ctx.arc(sx(p[0]+.55),sy(p[1]+1.35),Math.max(4,scale*.18),0,Math.PI*2);ctx.fill()}
+  });
+  if(!completed.has(selected)&&selected!==11){const g=goals[selected];ctx.strokeStyle='#baff65';ctx.lineWidth=3;ctx.beginPath();ctx.arc(sx(g[0]),sy(g[1]),Math.max(10,scale*.86),0,Math.PI*2);ctx.stroke();ctx.fillStyle='#d4f88a';ctx.font='bold 11px Arial';ctx.fillText('ДОСТАВКА',sx(g[0]),sy(g[1])-Math.max(13,scale));}
+  ctx.fillStyle='#c83f36';ctx.fillRect(sx(-14.6),sy(10.2),3.2*scale,1.3*scale);ctx.fillStyle='#fff';ctx.font='bold 10px Arial';ctx.fillText('BASE',sx(-13),sy(10.7));
+  ctx.save();ctx.translate(sx(robot.x),sy(robot.z));ctx.rotate(-robot.a);
+  ctx.fillStyle='#20282a';[[-.55,-.42],[.55,-.42],[-.55,.42],[.55,.42]].forEach(([x,y])=>ctx.fillRect(x*scale*.82,y*scale*.82,scale*.3,scale*.72));
+  ctx.fillStyle='#e8e9dc';ctx.fillRect(-.5*scale,-.68*scale,scale,1.36*scale);
+  ctx.fillStyle='#d94b3e';ctx.fillRect(-.34*scale,-.25*scale,.68*scale,.48*scale);
+  ctx.fillStyle='#9dff8d';ctx.beginPath();ctx.arc(0,0,Math.max(3,scale*.15),0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#87969a';ctx.fillRect(-.1*scale,-1.08*scale,.2*scale,.48*scale);
+  ctx.restore();
+  if(carried){ctx.fillStyle='#e1f5a1';ctx.fillRect(sx(robot.x)-scale*.25,sy(robot.z)-scale*1.4,scale*.5,scale*.3)}
+  const dt=last?Math.min((t-last)/1000,.04):0;last=t;
+  const turbo=ui('turbo').checked?3:1,forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),turn=(keys.a||keys.arrowleft?1:0)-(keys.d||keys.arrowright?1:0);
+  robot.a+=turn*dt*2.3;robot.x=Math.max(-17,Math.min(17,robot.x+Math.sin(robot.a)*forward*dt*5*turbo));robot.z=Math.max(-12,Math.min(12,robot.z+Math.cos(robot.a)*forward*dt*5*turbo));
+  requestAnimationFrame(frame);
+ }
+ window.addEventListener('error',()=>{if(!window.__BIOGLOW_READY__)setTimeout(setup,800)},{once:true});
+ window.addEventListener('unhandledrejection',()=>{if(!window.__BIOGLOW_READY__)setTimeout(setup,800)},{once:true});
+ setTimeout(()=>{if(!window.__BIOGLOW_READY__)setup()},5000);
+})();
+</script>
+
+</body></html>
