@@ -372,7 +372,8 @@ window.__BIOGLOW_READY__=true;const emergency=document.querySelector('#fallbackC
     ellipse(x+.62,z, .36,.3,2.25,'#d9a6d9');isoBox(x,z+.5,1.15,.16,.18,brown,'#493728','#5e422f',.62);
     break;
    case 'wheel':
-    cylinder(x-.25,z,.12,1.0,metal);drawWheel(x-.25,z,.56);
+    cylinder(x-.25,z,.12,1.0,metal);verticalRing(x-.25,z,.56,1.45,colors.yellow,Math.max(3,scale*.13));
+    const wh=project(x-.25,z,1.45);ctx.beginPath();ctx.arc(wh[0],wh[1],Math.max(2,scale*.13),0,Math.PI*2);ctx.fillStyle=metal;ctx.fill();
     isoBox(x+.7,z,.16,.16,1.5,metal,'#556466','#738280',.4);
     break;
    case 'lever':
@@ -415,7 +416,7 @@ window.__BIOGLOW_READY__=true;const emergency=document.querySelector('#fallbackC
  function drawCargo(i,x,z){
   const type=missions[i].type;
   ellipse(x,z,.34,.3,.06,'#1f332955');
-  if(type==='wheel')drawWheel(x,z,.28,pushProgress*Math.PI*2);
+  if(type==='wheel'){verticalRing(x,z,.28,.62,colors.yellow,Math.max(2,scale*.1));const wp=project(x,z,.62);ctx.beginPath();ctx.arc(wp[0],wp[1],Math.max(2,scale*.07),0,Math.PI*2);ctx.fillStyle=colors.metal;ctx.fill();}
   else if(type==='sapling'){isoBox(x,z,.55,.48,.2,'#886648','#63432e','#765338',.08);cylinder(x,z,.045,.5,'#8b6744');ellipse(x+.1,z,.18,.15,.72,'#8bc75e')}
   else if(type==='leaf'){isoBox(x,z,.72,.34,.13,'#72a94f','#355d35','#4b7841',.12,.32)}
   else if(type==='pollinator'){cylinder(x,z,.16,.42,colors.yellow);ellipse(x-.18,z,.2,.15,.52,'#8edcc1');ellipse(x+.18,z,.2,.15,.52,'#8edcc1')}
@@ -486,7 +487,8 @@ window.__BIOGLOW_READY__=true;const emergency=document.querySelector('#fallbackC
   const turn=(keys.d||keys.arrowright||keys.e?1:0)-(keys.a||keys.arrowleft||keys.q?1:0);
   robot.a+=turn*dt*2.15;
   if(forward){
-   const nx=robot.x+Math.sin(robot.a)*forward*dt*5.2*turbo,nz=robot.z-Math.cos(robot.a)*forward*dt*5.2*turbo;
+   const driveSpeed=pushing?1.45:5.2;
+   const nx=robot.x+Math.sin(robot.a)*forward*dt*driveSpeed*turbo,nz=robot.z-Math.cos(robot.a)*forward*dt*driveSpeed*turbo;
    let blocked=nx<-16.4||nx>16.4||nz<-12.4||nz>12.4;
    if(!blocked)for(const tree of trees){if(Math.hypot(nx-tree[0],nz-tree[1])<tree[2]+.42){blocked=true;break}}
    if(!blocked){robot.x=nx;robot.z=nz}
@@ -496,7 +498,7 @@ window.__BIOGLOW_READY__=true;const emergency=document.querySelector('#fallbackC
    const dirX=Math.sin(robot.a),dirZ=-Math.cos(robot.a),alignment=(dirX*dx+dirZ*dz)/len;
    const close=Math.hypot(robot.x-item[0],robot.z-item[1])<2.05;
    if(close&&alignment>.35){
-    pushProgress=Math.min(1,pushProgress+dt*.24*alignment);
+    pushProgress=Math.min(1,pushProgress+dt*.92*alignment);
     if(pushProgress>=1)finishMission();
    }
   }
@@ -518,6 +520,7 @@ window.__BIOGLOW_READY__=true;const emergency=document.querySelector('#fallbackC
    picker.querySelectorAll('[data-mission]').forEach(b=>b.addEventListener('click',()=>choose(Number(b.dataset.mission))));
   }
   if(picker)picker.querySelectorAll('[data-mission]').forEach((b,i)=>{b.classList.toggle('selected',i===selected);b.classList.toggle('done',completed.has(i));b.disabled=completed.has(i)});
+  if(canvas&&bg)resizeMap();
  }
  function choose(n){
   const target=(n+12)%12;if((carried||pushing)&&target!==selected){notify('Сначала выполни текущую миссию');return}
