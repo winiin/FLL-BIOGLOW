@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08150f"><title>FLL BIOGLOW — 3D Field Simulator</title>
 <style>
-:root{--lime:#c7f36b;--glass:#0a1a14dd;--line:#54705b}*{box-sizing:border-box}body{margin:0;background:#07120e;color:#eef6e8;font:14px/1.45 system-ui,Arial;overflow:hidden}#scene{position:fixed;inset:0}canvas{display:block}.hud{position:fixed;z-index:4;inset:0;pointer-events:none}.top{position:absolute;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;gap:12px}.brand,.panel,.top .pill{background:var(--glass);border:1px solid #ffffff25;backdrop-filter:blur(14px);border-radius:14px;box-shadow:0 12px 35px #0005}.brand{padding:10px 15px}.brand b{letter-spacing:1.5px}.brand small{display:block;color:#b8c6b4}.pill{padding:9px 13px}.side{position:absolute;right:16px;top:88px;width:min(330px,calc(100vw - 32px));display:grid;gap:10px;max-height:calc(100vh - 110px);overflow:auto;pointer-events:auto}.panel{padding:14px}.eyebrow{color:var(--lime);font-size:10px;font-weight:900;letter-spacing:1.5px}.panel h2{font-size:17px;margin:5px 0}.panel p{color:#c3d0c0;font-size:12px;margin:5px 0}.btn{border:1px solid #6e8a69;background:#1a3424;color:#f4f8ed;border-radius:9px;padding:9px 11px;font-weight:800;cursor:pointer}.btn:hover{filter:brightness(1.2)}.btn.active,.btn.primary{background:var(--lime);color:#172517;border-color:var(--lime)}.row{display:flex;gap:7px;flex-wrap:wrap}.row>*{flex:1}.mission{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}.mission button{min-width:44px}.big{font-size:26px;color:var(--lime);font-weight:950}.tag{color:#c7f36b;font-size:10px;letter-spacing:1px}.power{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid #ffffff18}.power label{font-size:12px}.switch{accent-color:#c7f36b;width:18px;height:18px}.help{position:absolute;left:16px;bottom:16px;max-width:430px;padding:12px 15px;pointer-events:none}.help b{color:var(--lime)}.toast{position:fixed;z-index:9;left:50%;bottom:22px;transform:translateX(-50%);background:#13281d;border:1px solid #c7f36b88;border-radius:12px;padding:10px 16px;opacity:0;transition:.25s;pointer-events:none}.toast.show{opacity:1}.hide{display:none!important}select{background:#102319;color:#eef6e8;border:1px solid #6e8a69;border-radius:8px;padding:8px;width:100%}@media(max-width:700px){.top{top:8px;left:8px;right:8px}.brand{padding:8px}.side{top:auto;bottom:70px;right:8px;width:min(285px,calc(100vw - 16px));max-height:48vh}.help{left:8px;bottom:8px;max-width:calc(100vw - 310px);font-size:10px}.panel{padding:10px}.brand small{display:none}}@media(max-width:420px){.help{display:none}.side{width:calc(100vw - 16px);bottom:8px;max-height:43vh}.top .pill{font-size:11px}}
+:root{--lime:#c7f36b;--glass:#0a1a14dd;--line:#54705b}*{box-sizing:border-box}body{margin:0;background:#07120e;color:#eef6e8;font:14px/1.45 system-ui,Arial;overflow:hidden}#scene{position:fixed;inset:0}canvas{display:block}.hud{position:fixed;z-index:4;inset:0;pointer-events:none}.top{position:absolute;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;gap:12px}.brand,.panel,.top .pill{background:var(--glass);border:1px solid #ffffff25;backdrop-filter:blur(14px);border-radius:14px;box-shadow:0 12px 35px #0005}.brand{padding:10px 15px}.brand b{letter-spacing:1.5px}.brand small{display:block;color:#b8c6b4}.pill{padding:9px 13px}.side{position:absolute;right:16px;top:88px;width:min(330px,calc(100vw - 32px));display:grid;gap:10px;max-height:calc(100vh - 110px);overflow:auto;pointer-events:auto}.panel{padding:14px}.eyebrow{color:var(--lime);font-size:10px;font-weight:900;letter-spacing:1.5px}.panel h2{font-size:17px;margin:5px 0}.panel p{color:#c3d0c0;font-size:12px;margin:5px 0}.btn{border:1px solid #6e8a69;background:#1a3424;color:#f4f8ed;border-radius:9px;padding:9px 11px;font-weight:800;cursor:pointer}.btn:hover{filter:brightness(1.2)}.btn.active,.btn.primary{background:var(--lime);color:#172517;border-color:var(--lime)}.row{display:flex;gap:7px;flex-wrap:wrap}.row>*{flex:1}.mission{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}.mission-picker{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:9px 0 2px}.mission-picker .btn{padding:6px 2px;font-size:11px;min-width:0;border-radius:7px}.mission-picker .btn.done{background:#35583d;border-color:#83b76e;color:#d9f7c6}.mission-picker .btn.selected{background:#c7f36b;color:#172517;border-color:#c7f36b;box-shadow:0 0 0 2px #c7f36b44}.mission-picker .btn:disabled{opacity:1}.map-legend{position:fixed;z-index:3;left:16px;top:86px;padding:8px 11px;border-radius:10px;border:1px solid #ffffff28;background:#091a14d9;color:#eaf4e6;font-size:11px;pointer-events:none}.map-legend b{color:#c7f36b}@media(max-width:700px){.map-legend{top:60px;left:8px;font-size:10px;padding:6px 8px}.mission-picker{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.mission-picker .btn{padding:5px 0}}.mission button{min-width:44px}.big{font-size:26px;color:var(--lime);font-weight:950}.tag{color:#c7f36b;font-size:10px;letter-spacing:1px}.power{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid #ffffff18}.power label{font-size:12px}.switch{accent-color:#c7f36b;width:18px;height:18px}.help{position:absolute;left:16px;bottom:16px;max-width:430px;padding:12px 15px;pointer-events:none}.help b{color:var(--lime)}.toast{position:fixed;z-index:9;left:50%;bottom:22px;transform:translateX(-50%);background:#13281d;border:1px solid #c7f36b88;border-radius:12px;padding:10px 16px;opacity:0;transition:.25s;pointer-events:none}.toast.show{opacity:1}.hide{display:none!important}select{background:#102319;color:#eef6e8;border:1px solid #6e8a69;border-radius:8px;padding:8px;width:100%}@media(max-width:700px){.top{top:8px;left:8px;right:8px}.brand{padding:8px}.side{top:auto;bottom:70px;right:8px;width:min(285px,calc(100vw - 16px));max-height:48vh}.help{left:8px;bottom:8px;max-width:calc(100vw - 310px);font-size:10px}.panel{padding:10px}.brand small{display:none}}@media(max-width:420px){.help{display:none}.side{width:calc(100vw - 16px);bottom:8px;max-height:43vh}.top .pill{font-size:11px}}
 
 /* Reliable touch + mouse controls */
 .drive-pad{position:fixed;z-index:8;left:16px;bottom:16px;display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,54px);gap:6px;padding:10px;background:#091a14eF;border:1px solid #78965f;border-radius:16px;box-shadow:0 12px 35px #0007;touch-action:none;user-select:none}.drive-pad button{border:1px solid #78965f;border-radius:11px;background:#1a3424;color:#f4f8ed;font-size:20px;font-weight:900;touch-action:none;user-select:none}.drive-pad button:active,.drive-pad button.active{background:#c7f36b;color:#172517}.drive-pad .stop{font-size:12px;background:#8d332d;border-color:#d76b5d}.camera-hint{position:fixed;z-index:3;left:16px;bottom:194px;padding:8px 12px;background:#091a14cc;border:1px solid #ffffff25;border-radius:10px;color:#eef6e8;font-size:11px;pointer-events:none}@media(max-width:700px){.drive-pad{left:8px;bottom:8px;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(3,48px);gap:5px;padding:8px}.camera-hint{left:8px;bottom:174px;font-size:10px}}@media(max-width:420px){.camera-hint{display:none}}
 </style></head><body><div id="scene"></div><div class="hud">
 <div class="top"><div class="brand"><b>🌿 BIOGLOW / 3D FIELD</b><small>FIRST LEGO LEAGUE · EXPEDITION SIMULATOR</small></div><div class="pill">FIELD STATUS <b style="color:#c7f36b">● LIVE</b> · SCORE <b id="scoreValue" style="color:#c7f36b">0</b></div></div>
 <div class="side">
-<section class="panel"><div class="eyebrow">MISSION CONTROL</div><h2 id="missionTitle">01 · Лесной питомник</h2><p id="missionText">Подъедь к модели и выполни тренировочное действие.</p><div class="mission"><button class="btn" id="prev">←</button><div style="text-align:center"><div class="big" id="missionNum">01 / 12</div><small id="missionPoints">25 TRAINING PTS</small></div><button class="btn" id="next">→</button></div><div class="row" style="margin-top:10px"><button class="btn primary" id="complete">Захватить предмет (F)</button><button class="btn" id="reset">Сброс робота</button></div><p id="status">Робот на базе · ожидание команды</p></section>
+<section class="panel"><div class="eyebrow">MISSION CONTROL</div><h2 id="missionTitle">01 · Лесной питомник</h2><p id="missionText">Подъедь к модели и выполни тренировочное действие.</p><div class="mission"><button class="btn" id="prev">←</button><div style="text-align:center"><div class="big" id="missionNum">01 / 12</div><small id="missionPoints">25 TRAINING PTS</small></div><button class="btn" id="next">→</button></div><div id="missionPicker" class="mission-picker" aria-label="Выбор миссии"></div><div class="row" style="margin-top:10px"><button class="btn primary" id="complete">Захватить предмет (F)</button><button class="btn" id="reset">Сброс робота</button></div><p id="status">Робот на базе · ожидание команды</p></section>
 <section class="panel"><div class="eyebrow">ROBOT LAB</div><h2>Конфигурация робота</h2><div class="row"><button class="btn active" id="chassis">Шасси</button><button class="btn" id="arm">Манипулятор</button><button class="btn" id="tool">Захват</button></div><p id="buildInfo">Базовое шасси · 2 мотора · дифференциальный привод</p><div class="row"><button class="btn" id="addPart">＋ Добавить деталь</button><button class="btn" id="clearParts">Очистить сборку</button></div><p id="partCount">Деталей: 0</p></section>
 <section class="panel"><div class="eyebrow">GOD-ENGINEER / OVERPOWERED</div><h2>Режимы песочницы</h2>
 <div class="power"><label for="god">Автовыравнивание / магниты</label><input class="switch" id="god" type="checkbox" checked></div>
@@ -20,7 +20,7 @@
 <section class="panel"><div class="eyebrow">CAMERA / FIELD</div><div class="row"><button class="btn active" id="orbit">Орбита</button><button class="btn" id="topview">Вид сверху</button><button class="btn" id="cinema">Кино</button></div><p>Колесо мыши — масштаб · перетаскивание — вращение камеры</p><button class="btn" id="home" style="width:100%">Вернуться на сайт AETHER</button></section>
 </div>
 <div class="panel help"><b>УПРАВЛЕНИЕ</b><br>WASD / стрелки — движение · Q / E — поворот · F — захват / доставка · Space — стоп<br><span style="color:#bdcbbb">Симуляция работает в браузере; физика и модели упрощённые.</span></div>
-</div><div class="camera-hint">КАМЕРА: перетаскивай поле · колесо — масштаб · правой кнопкой — сдвиг</div><div class="drive-pad" id="drivePad" aria-label="Управление роботом"><span></span><button type="button" data-drive="w">▲</button><span></span><button type="button" data-drive="a">◀</button><button type="button" class="stop" data-drive="stop">STOP</button><button type="button" data-drive="d">▶</button><span></span><button type="button" data-drive="s">▼</button><span></span></div><div class="toast" id="toast"></div>
+</div><div class="camera-hint">КАМЕРА: перетаскивай поле · колесо — масштаб · правой кнопкой — сдвиг</div><div class="map-legend">BIOGLOW FIELD <b>· 12 миссий</b><br>Перетаскивай карту · колесо — масштаб · клик по номеру — выбор</div><div class="drive-pad" id="drivePad" aria-label="Управление роботом"><span></span><button type="button" data-drive="w">▲</button><span></span><button type="button" data-drive="a">◀</button><button type="button" class="stop" data-drive="stop">STOP</button><button type="button" data-drive="d">▶</button><span></span><button type="button" data-drive="s">▼</button><span></span></div><div class="toast" id="toast"></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script><script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
@@ -171,106 +171,442 @@ animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;ca
 window.__BIOGLOW_READY__=true;const emergency=document.querySelector('#fallbackCanvas');if(emergency)emergency.style.display='none';
 </script>
 <script>
+/* BIOGLOW_RESERVE_MODE_V2 */
 (()=> {
- let started=false, canvas,ctx,robot={x:-10.1,z:6.7,a:0},keys={},selected=0,carried=false,completed=new Set(),score=0,last=0;
- const names=['Лесной питомник','Восстановление почвы','Опыление растений','Защита среды обитания','Сбор семян','Водный маршрут','Мониторинг биоразнообразия','Перемещение опылителя','Анализ образца','Восстановление леса','Очистка природной зоны','Экспедиция завершена'];
- const desc=['Забери саженцы и доставь их в зелёную зону.','Забери пробу почвы и доставь в лабораторию.','Перевези модель опылителя к цветочной станции.','Доставь защитную панель в зону восстановления.','Отвези контейнер с семенами в зону сбора.','Перевези водный образец на береговую точку.','Доставь датчик к зоне мониторинга.','Перемести опылителя к отмеченному цветку.','Доставь образец в лабораторную ячейку.','Перевези саженец к точке восстановления леса.','Доставь собранный объект в пункт очистки.','Верни робота на стартовую базу.'];
- const pts=[25,30,20,25,20,30,15,25,20,30,15,20];
- const spots=[[-11,7],[-8,1],[-2,7],[3,7],[10,6],[12,0],[9,2],[2,-8],[-4,-8],[-10,-7],[1,1],[0,9]];
- const goals=[[-7.8,7.5],[-4.4,-.6],[.5,8.8],[5.8,6.2],[12.4,8.5],[14,.6],[9.4,4.8],[4,-7.7],[-2.2,-8.8],[-8.8,-4.5],[3.5,2],[-13,9]];
- function ui(id){return document.getElementById(id)}
- function notify(t){const el=ui('toast');if(!el)return;el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1800)}
- function update(){
-  ui('missionTitle').textContent=String(selected+1).padStart(2,'0')+' · '+names[selected];
-  ui('missionNum').textContent=String(selected+1).padStart(2,'0')+' / 12';
-  ui('missionPoints').textContent=pts[selected]+' PTS · ГОТОВО '+completed.size+'/12';
-  ui('missionText').textContent=completed.has(selected)?'Миссия выполнена. Выбери следующую.':selected===11?'Вернись на стартовую базу и нажми F.':carried?'Груз на роботе. Доставь его в светящуюся зелёную зону и нажми F.':desc[selected]+' Подъедь к предмету и нажми F.';
-  ui('complete').disabled=completed.has(selected);
-  ui('complete').textContent=completed.has(selected)?'✓ Выполнено':selected===11?'Завершить экспедицию (F)':carried?'Доставить груз (F)':'Захватить предмет (F)';
-  ui('status').textContent=completed.has(selected)?'Выполнено · '+completed.size+'/12':selected===11?'Вернись на базу':carried?'Груз на манипуляторе · цель подсвечена':'Подъедь к предмету и нажми F';
-  ui('scoreValue').textContent=score;
+ let started=false,canvas,ctx,bg,bgctx,robot={x:-9.8,z:9.2,a:0},keys={},selected=0,carried=false,pushing=false,pushProgress=0,completed=new Set(),score=0,last=0;
+ let scale=1,cx=0,cy=0,viewZoom=1,panX=0,panY=0,drag=null,trees=[];
+ const ISO_X=.707,ISO_Y=.355;
+ const missions=[
+  {name:'Rail transfer',title:'Железнодорожный механизм',desc:'Захвати подвижную каретку у направляющей и доставь её в зелёную зону.',p:15,pos:[-1.5,9.2],type:'rail'},
+  {name:'Growth loop',title:'Цикл роста',desc:'Подними биообразец у зелёной стойки и перенеси его в зону доставки.',p:15,pos:[-6.5,.5],type:'loop'},
+  {name:'Nursery gate',title:'Ворота питомника',desc:'Передним бампером сдвинь створку к зелёной отметке. Это задание на толкание.',p:20,pos:[-13.4,1],type:'gate',push:true},
+  {name:'Leaf spread',title:'Листовой механизм',desc:'Захвати биоматериал возле листовых лопастей и доставь на площадку сбора.',p:15,pos:[-12.4,-8.5],type:'leaf'},
+  {name:'Pollinator markers',title:'Маркеры опылителей',desc:'Перенеси цветной маркер от опоры к зелёной площадке.',p:20,pos:[-9,-9.4],type:'pollinator'},
+  {name:'Tree habitat',title:'Лесная среда обитания',desc:'Подбери груз у основания дерева и доставь его на платформу.',p:20,pos:[7.5,-9.2],type:'habitat'},
+  {name:'Vine route',title:'Маршрут лианы',desc:'Захвати биообразец у основания лианы и перенеси его в зону восстановления.',p:15,pos:[10.6,-9.2],type:'vine'},
+  {name:'Branch restoration',title:'Восстановление ветви',desc:'Подними маркер у основания ветви и доставь его в зелёную зону.',p:15,pos:[-7,-9.4],type:'branch'},
+  {name:'Yellow wheel',title:'Жёлтое колесо',desc:'Толкай жёлтое колесо к контрольной зоне, не поднимай его манипулятором.',p:20,pos:[-4.6,-9.4],type:'wheel',push:true},
+  {name:'Branch lever',title:'Рычаг ветви',desc:'Передним бампером нажми на рычаг и перемести его в зелёную область.',p:15,pos:[1.5,-4.5],type:'lever',push:true},
+  {name:'Sapling nursery',title:'Питомник саженцев',desc:'Перенеси саженец из рамки питомника в зелёный сектор сбора.',p:20,pos:[6.5,1.5],type:'sapling'},
+  {name:'Growing bed',title:'Растущая грядка',desc:'Сдвинь красную крышку грядки передним бампером к зелёной зоне.',p:20,pos:[13,-3.5],type:'bed',push:true}
+ ];
+ const colors={grass:'#a6bd83',darkGrass:'#799763',soil:'#8b704d',sand:'#ccb98d',wood:'#76543a',leaf:'#386d43',leaf2:'#5c914b',red:'#cf4b3d',yellow:'#e8c94f',metal:'#849595',white:'#e9eee5',water:'#3f9cae',glow:'#b8f57a'};
+ const pushOnly=new Set([2,8,9,11]);
+ function el(id){return document.getElementById(id)}
+ function notify(t){const n=el('toast');if(!n)return;n.textContent=t;n.classList.add('show');setTimeout(()=>n.classList.remove('show'),1800)}
+ function hash(n){const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+ function project(x,z,y=0){return [cx+(x-z)*ISO_X*scale,cy+(x+z)*ISO_Y*scale-y*scale*.78]}
+ function poly(points,fill,stroke=null,width=1){
+  ctx.beginPath();points.forEach((p,i)=>{const q=project(p[0],p[1],p[2]||0);if(i===0)ctx.moveTo(q[0],q[1]);else ctx.lineTo(q[0],q[1])});ctx.closePath();
+  if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke()}
  }
- function choose(n){if(carried&&n!==selected){notify('Сначала доставь груз');return}selected=(n+12)%12;update()}
- function action(){
-  if(completed.has(selected))return;
-  if(selected===11){
-   const d=Math.hypot(robot.x+13,robot.z-9);
-   if(d>2.6){notify('До базы ещё '+d.toFixed(1)+' м');return}
-  } else if(!carried){
-   const p=spots[selected],d=Math.hypot(robot.x-(p[0]+.55),robot.z-(p[1]+1.35));
-   if(d>2.8){notify('Подъедь к грузу · '+d.toFixed(1)+' м');return}
-   carried=true;update();notify('Груз захвачен! Езжай к зелёной зоне.');return;
-  } else {
-   const g=goals[selected],d=Math.hypot(robot.x-g[0],robot.z-g[1]);
-   if(d>2.8){notify('Подъедь к зелёной зоне · '+d.toFixed(1)+' м');return}
+ function worldLine(points,color,width=1,dash=[]){
+  ctx.beginPath();points.forEach((p,i)=>{const q=project(p[0],p[1],p[2]||0);if(!i)ctx.moveTo(...q);else ctx.lineTo(...q)});
+  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([]);
+ }
+ function isoBox(x,z,w,d,h,top,sideA=null,sideB=null,y=0,angle=0){
+  const local=(u,v)=>[x+u*Math.cos(angle)+v*Math.sin(angle),z-u*Math.sin(angle)+v*Math.cos(angle)];
+  const base=[local(-w/2,-d/2),local(w/2,-d/2),local(w/2,d/2),local(-w/2,d/2)];
+  const low=base.map(p=>project(p[0],p[1],y)),high=base.map(p=>project(p[0],p[1],y+h));
+  ctx.beginPath();ctx.moveTo(...low[1]);ctx.lineTo(...low[2]);ctx.lineTo(...high[2]);ctx.lineTo(...high[1]);ctx.closePath();ctx.fillStyle=sideA||'#647a5f';ctx.fill();
+  ctx.beginPath();ctx.moveTo(...low[2]);ctx.lineTo(...low[3]);ctx.lineTo(...high[3]);ctx.lineTo(...high[2]);ctx.closePath();ctx.fillStyle=sideB||'#526d50';ctx.fill();
+  ctx.beginPath();high.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.fillStyle=top;ctx.fill();ctx.strokeStyle='#293c2b55';ctx.lineWidth=Math.max(.7,scale*.018);ctx.stroke();
+ }
+ function ellipse(x,z,rx,rz,y,fill,stroke=null,lw=1){
+  const p=project(x,z,y);ctx.beginPath();ctx.ellipse(p[0],p[1],rx*ISO_X*scale,rz*ISO_Y*scale,Math.PI/4,0,Math.PI*2);
+  if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke()}
+ }
+ function verticalRing(x,z,r,y,color,width=2){
+  const p=project(x,z,y);ctx.beginPath();ctx.ellipse(p[0],p[1],r*ISO_X*scale,r*scale*.78,0,0,Math.PI*2);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();
+ }
+ function cylinder(x,z,r,h,color){
+  ellipse(x,z,r,r,0,'#00000020');isoBox(x,z,r*1.7,r*1.7,h*.82,color,color,color,0);
+  const p=project(x,z,h);ctx.beginPath();ctx.ellipse(p[0],p[1],r*ISO_X*scale,r*ISO_Y*scale,Math.PI/4,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#233b2855';ctx.stroke();
+ }
+ function label(text,x,z,y,selected=false){
+  const p=project(x,z,y);ctx.font='bold '+Math.max(9,Math.min(13,scale*.62))+'px system-ui,Arial';const width=ctx.measureText(text).width+12;
+  ctx.fillStyle=selected?'#14261bdc':'#102319c7';ctx.strokeStyle=selected?'#c7f36b':'#d6e2c255';ctx.lineWidth=1;
+  const h=18,xx=p[0]-width/2,yy=p[1]-h-5;ctx.beginPath();ctx.roundRect(xx,yy,width,h,5);ctx.fill();ctx.stroke();
+  ctx.fillStyle=selected?'#d8ffa1':'#eef6e8';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,p[0],yy+h/2);
+ }
+ function drawGround(){
+  const grad=ctx.createLinearGradient(0,0,0,innerHeight);grad.addColorStop(0,'#8eb6c1');grad.addColorStop(1,'#d1d8b1');ctx.fillStyle=grad;ctx.fillRect(0,0,innerWidth,innerHeight);
+  const table=[[-18,-14],[18,-14],[18,14],[-18,14]];
+  const drop=table.map(p=>{const q=project(p[0],p[1],0);return [q[0]+0,q[1]+scale*.75]});
+  poly(drop,'#15291e','#0b1c14',2);
+  poly(table,'#354d37','#d6debb',2);
+  poly([[-17.25,-13.25],[17.25,-13.25],[17.25,13.25],[-17.25,13.25]],'#78935f','#cfdbb0',1.8);
+  // Competition mat, visible raised edge and printed field border.
+  poly([[-15,-11],[15,-11],[15,11],[-15,11]],'#a7bf82','#ecedcf',1.25);
+  poly([[-14.55,-10.55],[14.55,-10.55],[14.55,10.55],[-14.55,10.55]],'#a9c489','#7f9e68',.7);
+  for(let i=0;i<270;i++){
+   const x=-14.2+hash(i+1)*28.4,z=-10.2+hash(i+777)*20.4,p=project(x,z,.015);
+   ctx.fillStyle=i%3===0?'#668d5144':'#e1e9b344';ctx.beginPath();ctx.ellipse(p[0],p[1],scale*(.05+hash(i+43)*.07),scale*(.025+hash(i+73)*.04),-.6,0,Math.PI*2);ctx.fill();
   }
-  completed.add(selected);score+=pts[selected];carried=false;update();notify('Миссия выполнена · +'+pts[selected]+' очков');
+  // Soil, pebble and moss patches.
+  for(let i=0;i<25;i++){
+   const x=-13+hash(i+120)*26,z=-9.5+hash(i+230)*19,p=project(x,z,.025);
+   ctx.beginPath();ctx.ellipse(p[0],p[1],scale*(.16+hash(i+330)*.25),scale*(.07+hash(i+430)*.12),Math.PI/4,0,Math.PI*2);ctx.fillStyle=i%2?'#8a795044':'#d1c28b44';ctx.fill();
+  }
+  // Footpaths connecting the research district, nursery and mission trail.
+  worldLine([[-14,7],[-11,7],[-8,5],[-5,3],[-2,2],[2,1],[6,1],[9,1],[12,0]],'#8b754f',scale*.72);
+  worldLine([[-14,-7],[-12,-6],[-9,-5],[-6,-5],[-3,-5],[0,-5],[3,-5],[6,-5]],'#b6a078',scale*.52);
+  worldLine([[-3,10],[-1,8],[2,7],[4,5],[7,4],[10,3]],'#d0bd91',scale*.42);
+  // Curved river is drawn in layers for a bank, dark water edge and highlights.
+  const river=[[-7.2,-7.5],[-7.2,-5],[-7.2,-2],[-7.2,1],[-7.0,3],[-6.2,4.5],[-5,3.7],[-4,2],[-3.8,0],[-3.8,-2],[-2.2,-3.2],[-.2,-3.5],[1,-3.5],[1,-1],[1,1.8],[2.1,3.5],[4,3.8],[4.1,1.2],[4.1,-2.2]];
+  worldLine(river,'#476c4f',scale*1.7);worldLine(river,'#277f96',scale*1.43);worldLine(river,'#55bbca',scale*.83);
+  const shimmer=[[-7.35,-5.8],[-7.35,-2.5],[-7.35,.5],[-6.7,3.8],[-5.4,3.1],[-4.25,.5],[-3.95,-1.6],[-2.1,-3.05],[.4,-3.3],[1.18,-.5],[1.2,2],[2.4,3.35],[3.8,3.55]];
+  worldLine(shimmer,'#a1e5e5aa',Math.max(1,scale*.055));
+  // Wooden bridge decking with plank edges and bolts.
+  for(let i=0;i<7;i++){
+   const z=-5+i*1.65;isoBox(-7.2,z,2.55,.54,.22,'#cbb48a','#82694a','#9b8059',.06);
+   const p=project(-7.2,z,.31);ctx.fillStyle='#ead8a9';ctx.beginPath();ctx.arc(p[0]-scale*.62,p[1],Math.max(1.2,scale*.035),0,Math.PI*2);ctx.arc(p[0]+scale*.62,p[1],Math.max(1.2,scale*.035),0,Math.PI*2);ctx.fill();
+  }
+  for(let i=0;i<5;i++){
+   const z=-1+i*1.3;isoBox(1,z,2.45,.5,.2,'#c7b18a','#82694a','#987b55',.06);
+  }
+  // Research district: concrete apron, four modular labs and loading bench.
+  isoBox(10.3,2.5,7.2,8.1,.13,'#87998f','#697c73','#70877b',.03);
+  [[8,.3],[11.4,.3],[8,3.6],[11.4,3.6]].forEach((p,i)=>{
+   isoBox(p[0],p[1],2.25,1.95,1.05,i%2?'#e7e8d8':'#d9e1d4','#87948a','#a4b0a3',.16);
+   isoBox(p[0],p[1],2.35,2.03,.12,'#f1f2e9','#a5b0a5','#bdc8bc',1.18);
+   isoBox(p[0],p[1]-.15,.76,.13,.28,'#69a6a5','#456e72','#597f82',1.25);
+  });
+  isoBox(11.5,6.5,2.5,1.2,.3,'#70947b','#4b6d57','#5b7d65',.16);
+  // Planting beds near the laboratory.
+  for(let i=0;i<4;i++){
+   const x=-10+i*1.45;isoBox(x,-5,1.15,1.75,.16,'#76583e','#573e2e','#644832',.08);
+   for(let j=0;j<3;j++){const z=-5.55+j*.55;const p=project(x,z,.55);ctx.strokeStyle='#477d48';ctx.lineWidth=Math.max(1,scale*.035);ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p[0]+scale*.03,p[1]-scale*.42);ctx.stroke();ellipse(x+.12,z,.16,.12,.72,'#83bd5b')}
+  }
+  // Field perimeter rails and corner reflectors.
+  worldLine([[-15,-11],[15,-11],[15,11],[-15,11],[-15,-11]],'#edf0d4',Math.max(1.4,scale*.07));
+  for(const c of [[-14.5,-10.5],[14.5,-10.5],[14.5,10.5],[-14.5,10.5]]){
+   ellipse(c[0],c[1],.24,.24,.13,'#d7e0d0','#65775b',1);
+  }
+  // Deterministic forest ring. Trees are drawn before the stations.
+  trees=[];
+  for(let i=0;i<42;i++){
+   let x=-17.1+hash(i+900)*34.2,z=-13+hash(i+1500)*26;
+   if(Math.abs(x)<14.7&&Math.abs(z)<10.7)continue;
+   trees.push([x,z,.45+hash(i+2000)*.25]);
+  }
+  for(const t of trees)drawTree(t[0],t[1],t[2]);
+  // Small rocks, mushrooms and bioluminescent plants.
+  for(let i=0;i<46;i++){
+   const x=-14+hash(i+3000)*28,z=-10+hash(i+4000)*20;
+   if(trees.some(t=>Math.hypot(t[0]-x,t[1]-z)<1.1))continue;
+   const p=project(x,z,.05);ctx.fillStyle=i%2?'#b3a88b':'#7d9173';ctx.beginPath();ctx.ellipse(p[0],p[1],scale*.09,scale*.05,.3,0,Math.PI*2);ctx.fill();
+  }
+  [[-14,-7],[-14,5.8],[14,7],[14,-8],[-5.5,10],[4.5,10],[5,-10],[-2,-10]].forEach(p=>drawGlowPlant(p[0],p[1]));
+  // Launch base.
+  isoBox(-13,9.2,3.2,2.6,.42,'#d64d3f','#8c332e','#a73c34',.03);
+  isoBox(-13,9.2,2.55,1.92,.12,'#e5e8d7','#9ca394','#c2c8b7',.47);
+  isoBox(-13,9.2,1.4,1.0,.1,'#29312d','#171f1b','#242c27',.6);
+  const basePt=project(-13,9.2,.78);ctx.fillStyle='#fff';ctx.font='bold '+Math.max(9,scale*.52)+'px system-ui';ctx.textAlign='center';ctx.fillText('START / BASE',basePt[0],basePt[1]);
+  // Officially-inspired mission model stations and numbered pads.
+  missions.forEach((m,i)=>drawStation(i,m));
+ }
+ function drawTree(x,z,r){
+  ellipse(x,z,r*1.2,r,.03,'#24372855');
+  isoBox(x,z,.32,.34,1.6,'#80583b','#563a2d','#69472f',0);
+  ellipse(x,z,r*.95,r*.82,1.52,'#245238');
+  const p=project(x,z,2.05),g=ctx.createRadialGradient(p[0]-r*scale*.22,p[1]-r*scale*.25,scale*.08,p[0],p[1],r*scale);
+  g.addColorStop(0,'#8db56a');g.addColorStop(.55,'#3d7848');g.addColorStop(1,'#234d37');
+  ctx.beginPath();ctx.ellipse(p[0],p[1],r*scale*.8,r*scale*.58,Math.PI/4,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+  const p2=project(x-r*.35,z+.12,2.42);ctx.beginPath();ctx.ellipse(p2[0],p2[1],r*scale*.48,r*scale*.36,Math.PI/4,0,Math.PI*2);ctx.fillStyle='#5a9651';ctx.fill();
+  const p3=project(x+r*.3,z-.12,2.3);ctx.beginPath();ctx.ellipse(p3[0],p3[1],r*scale*.46,r*scale*.34,Math.PI/4,0,Math.PI*2);ctx.fillStyle='#306c42';ctx.fill();
+ }
+ function drawGlowPlant(x,z){
+  isoBox(x,z,.11,.11,.6,'#69a86c','#417047','#527f58',.02);
+  for(let i=0;i<3;i++){const px=x+Math.cos(i*2.1)*.2,pz=z+Math.sin(i*2.1)*.2;ellipse(px,pz,.16,.14,.58+(i%2)*.12,'#bdff87','#76c95e',1)}
+  const p=project(x,z,.75);ctx.shadowColor='#b7ff76';ctx.shadowBlur=scale*.7;ctx.fillStyle='#caff8e';ctx.beginPath();ctx.arc(p[0],p[1],Math.max(1.5,scale*.055),0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+ }
+ function drawWheel(x,z,r,angle=0){
+  ellipse(x,z,r,r,.14,'#1f2825','#55615b',1.2);
+  const p=project(x,z,.25);ctx.beginPath();ctx.ellipse(p[0],p[1],r*ISO_X*scale*.72,r*ISO_Y*scale*.72,Math.PI/4+angle,.2,Math.PI*1.7);ctx.strokeStyle='#d7dfd0';ctx.lineWidth=Math.max(1,scale*.07);ctx.stroke();
+  ellipse(x,z,r*.23,r*.23,.31,'#d6d9c8','#65736c',.8);
+ }
+ function drawStation(i,m){
+  const [x,z]=m.pos,sel=i===selected,done=completed.has(i);
+  ellipse(x,z,1.45,1.25,.01,'#1c2e2450');
+  isoBox(x,z,2.05,1.82,.22,'#aeb8a3','#65766a','#879484',.03);
+  isoBox(x,z,1.88,1.65,.07,done?'#7a9475':'#d5d9c8','#929c8e','#aeb6a6',.27);
+  const metal=colors.metal,green=colors.leaf,light=colors.leaf2,brown=colors.wood;
+  switch(m.type){
+   case 'rail':
+    isoBox(x,z-.47,2.1,.12,.16,'#333d3c','#1b2524','#293231',.38);
+    isoBox(x,z+.47,2.1,.12,.16,'#333d3c','#1b2524','#293231',.38);
+    isoBox(x+.55,z, .48,.68,.34,'#b4c1bc','#687976','#84928d',.42);
+    isoBox(x-1.0,z,.22,.75,.52,colors.red,'#812c29','#a63c35',.37);
+    break;
+   case 'loop':
+    isoBox(x,z, .22,.22,1.05,green,'#285234','#3c7141',.35);
+    verticalRing(x,z-.04,.65,1.25,colors.yellow,Math.max(2,scale*.12));
+    isoBox(x,z+.52,1.0,.2,.15,light,'#3d663b','#4d8045',.38);
+    break;
+   case 'gate':
+    isoBox(x-.66,z, .16,.16,1.2,colors.red,'#8d302a','#a53a32',.37);
+    isoBox(x+.66,z, .16,.16,1.2,colors.red,'#8d302a','#a53a32',.37);
+    isoBox(x,z,1.42,.16,.16,metal,'#586867','#70817e',.62,.08);
+    break;
+   case 'leaf':
+    cylinder(x,z,.18,1.05,metal);
+    for(let j=0;j<3;j++){const a=j*Math.PI*2/3;isoBox(x+Math.cos(a)*.55,z+Math.sin(a)*.55,1.15,.32,.12,green,'#2e5733','#3f7041',.95,a)}
+    break;
+   case 'pollinator':
+    isoBox(x-.55,z,.15,.15,1.45,colors.white,'#8a978e','#bbc3b7',.37);
+    isoBox(x+.55,z,.15,.15,1.45,colors.white,'#8a978e','#bbc3b7',.37);
+    isoBox(x,z,1.25,.16,.15,metal,'#566465','#70807f',1.72);
+    for(let j=0;j<3;j++){cylinder(x-.42+j*.42,z-.2,.13,.65,[colors.yellow,'#d96e5f','#77b9a0'][j])}
+    break;
+   case 'habitat':
+    cylinder(x,z,.22,1.8,brown);ellipse(x,z,1.0,.82,2.05,'#3b7647');ellipse(x-.28,z+.12,.65,.52,2.35,'#5f914b');ellipse(x+.27,z-.12,.58,.48,2.25,'#2b633f');
+    isoBox(x+.52,z,1.05,1.0,.14,metal,'#596a6b','#6e8280',.7);
+    break;
+   case 'vine':
+    cylinder(x-.28,z,.18,1.75,brown);isoBox(x+.42,z,1.35,.15,.15,brown,'#493728','#5e422f',1.8);
+    verticalRing(x+.62,z,.44,1.4,green,Math.max(2,scale*.11));ellipse(x-.2,z, .7,.6,2.0,light);
+    break;
+   case 'branch':
+    cylinder(x,z,.2,1.85,brown);isoBox(x+.48,z,1.25,.15,.15,green,'#2a5a38','#41744a',1.75);
+    ellipse(x+.62,z, .36,.3,2.25,'#d9a6d9');isoBox(x,z+.5,1.15,.16,.18,brown,'#493728','#5e422f',.62);
+    break;
+   case 'wheel':
+    cylinder(x-.25,z,.12,1.0,metal);drawWheel(x-.25,z,.56);
+    isoBox(x+.7,z,.16,.16,1.5,metal,'#556466','#738280',.4);
+    break;
+   case 'lever':
+    cylinder(x-.25,z,.2,.45,metal);
+    isoBox(x+.05,z,1.7,.2,.16,brown,'#4b3829','#614730',1.12,-.2);
+    isoBox(x+.78,z, .28,.3,.27,colors.red,'#88332d','#a53e35',1.42);
+    break;
+   case 'sapling':
+    for(const dx of [-1,1])isoBox(x+dx*.5,z,.13,1.7,.8,metal,'#596a6d','#6e7f81',.37);
+    isoBox(x,z-.86,1.1,.13,.8,metal,'#596a6d','#6e7f81',.37);
+    isoBox(x,z+.86,1.1,.13,.8,metal,'#596a6d','#6e7f81',.37);
+    for(const dx of [-.55,0,.55]){cylinder(x+dx,z,.055,.55,brown);ellipse(x+dx,z,.28,.22,.92,light)}
+    break;
+   case 'bed':
+    isoBox(x,z,1.8,1.4,.42,green,'#2b5738','#3d6e45',.35);
+    isoBox(x,z-.35,1.38,.5,.18,colors.red,'#842f29','#a94036',.84);
+    isoBox(x+.9,z,.12,1.25,.68,metal,'#576566','#72817f',.4);
+    break;
+  }
+  // Mission cargo and green target zone follow the coordinates in the Godot field data.
+  const cargo=getCargoStart(i),goal=getGoal(i);
+  if(!done){
+   const target=project(goal[0],goal[1],.08);ctx.beginPath();ctx.ellipse(target[0],target[1],.67*ISO_X*scale,.67*ISO_Y*scale,Math.PI/4,0,Math.PI*2);
+   ctx.fillStyle=sel?'#b4f57a55':'#7dcf7150';ctx.fill();ctx.strokeStyle=sel?'#d4ff95':'#75b875';ctx.lineWidth=sel?Math.max(2,scale*.09):1.2;ctx.setLineDash([4,3]);ctx.stroke();ctx.setLineDash([]);
+   if(!pushOnly.has(i)||!pushing||sel){
+    const item=getCurrentItem(i);
+    if(i!==selected||(!carried&&!pushing))drawCargo(i,item[0],item[1]);
+   }
+  }
+  const pad=project(x,z,2.7);label(String(i+1).padStart(2,'0'),x,z,2.35,sel);
+  if(done){const p=project(x,z,3.15);ctx.fillStyle='#d8ffd1';ctx.font='bold '+Math.max(10,scale*.8)+'px system-ui';ctx.textAlign='center';ctx.fillText('✓',p[0],p[1])}
+ }
+ function getCargoStart(i){const m=missions[i];return [m.pos[0]-.1,m.pos[1]+.72]}
+ function getGoal(i){
+  const [x,z]=missions[i].pos;
+  return i>=3&&i<=8?[x,z+1.85]:i===11?[x-1.85,z-.55]:[x+1.85,z-.55];
+ }
+ function getCurrentItem(i){
+  const start=getCargoStart(i),goal=getGoal(i);
+  if(pushOnly.has(i))return [start[0]+(goal[0]-start[0])*pushProgress,start[1]+(goal[1]-start[1])*pushProgress];
+  return start;
+ }
+ function drawCargo(i,x,z){
+  const type=missions[i].type;
+  ellipse(x,z,.34,.3,.06,'#1f332955');
+  if(type==='wheel')drawWheel(x,z,.28,pushProgress*Math.PI*2);
+  else if(type==='sapling'){isoBox(x,z,.55,.48,.2,'#886648','#63432e','#765338',.08);cylinder(x,z,.045,.5,'#8b6744');ellipse(x+.1,z,.18,.15,.72,'#8bc75e')}
+  else if(type==='leaf'){isoBox(x,z,.72,.34,.13,'#72a94f','#355d35','#4b7841',.12,.32)}
+  else if(type==='pollinator'){cylinder(x,z,.16,.42,colors.yellow);ellipse(x-.18,z,.2,.15,.52,'#8edcc1');ellipse(x+.18,z,.2,.15,.52,'#8edcc1')}
+  else if(type==='gate'){isoBox(x,z,.75,.27,.18,colors.metal,'#52615f','#6b7976',.08)}
+  else if(type==='lever'){isoBox(x,z,.8,.2,.18,colors.red,'#812f2a','#a53b33',.08)}
+  else if(type==='bed'){isoBox(x,z,.88,.42,.18,colors.red,'#812f2a','#a53b33',.08)}
+  else {isoBox(x,z,.62,.54,.34,['#d0b64c','#8b704d','#8cc46c','#d0b64c','#d7bd4c','#b3c3aa','#88b76a','#d6a6cf'][i%8],'#5c6d51','#78845f',.08)}
+  const p=project(x,z,.55);ctx.strokeStyle='#e8f8b7';ctx.lineWidth=Math.max(1,scale*.045);ctx.beginPath();ctx.arc(p[0],p[1],Math.max(2.5,scale*.13),0,Math.PI*2);ctx.stroke();
+ }
+ function local(dx,dz){return [robot.x+dx*Math.cos(robot.a)+dz*Math.sin(robot.a),robot.z-dx*Math.sin(robot.a)+dz*Math.cos(robot.a)]}
+ function drawOrientedBox(cx0,cz0,w,d,h,top,sideA,sideB,y=0){
+  const pts=[local(-w/2,-d/2),local(w/2,-d/2),local(w/2,d/2),local(-w/2,d/2)];
+  const low=pts.map(p=>project(p[0],p[1],y)),high=pts.map(p=>project(p[0],p[1],y+h));
+  ctx.beginPath();ctx.moveTo(...low[1]);ctx.lineTo(...low[2]);ctx.lineTo(...high[2]);ctx.lineTo(...high[1]);ctx.closePath();ctx.fillStyle=sideA;ctx.fill();
+  ctx.beginPath();ctx.moveTo(...low[2]);ctx.lineTo(...low[3]);ctx.lineTo(...high[3]);ctx.lineTo(...high[2]);ctx.closePath();ctx.fillStyle=sideB;ctx.fill();
+  ctx.beginPath();high.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.fillStyle=top;ctx.fill();ctx.strokeStyle='#263a2a99';ctx.lineWidth=1;ctx.stroke();
+ }
+ function drawRobot(){
+  const forward=local(0,-1.18),p=project(robot.x,robot.z,.1);
+  ellipse(robot.x,robot.z,1.1,.92,.02,'#10201466');
+  for(const [dx,dz] of [[-.67,-.58],[.67,-.58],[-.67,.58],[.67,.58]]){
+   const w=local(dx,dz);ellipse(w[0],w[1],.23,.32,.15,'#202723','#66706a',1.2);
+   const q=project(w[0],w[1],.26);ctx.beginPath();ctx.ellipse(q[0],q[1],scale*.075,scale*.045,Math.PI/4,0,Math.PI*2);ctx.fillStyle='#b9c3b7';ctx.fill();
+  }
+  drawOrientedBox(robot.x,robot.z,1.4,1.42,.48,'#e7ece5','#8c9991','#aeb9af',.24);
+  drawOrientedBox(robot.x,robot.z,1.0,.78,.16,'#d64d3f','#85332f','#a44237',.73);
+  const mast=local(0,-.08),mp=project(mast[0],mast[1],1.2);ctx.fillStyle='#879595';ctx.fillRect(mp[0]-scale*.055,mp[1],scale*.11,scale*.27);
+  const beacon=project(mast[0],mast[1],1.5);ctx.shadowColor='#d6ff74';ctx.shadowBlur=scale*.7;ctx.beginPath();ctx.arc(beacon[0],beacon[1],Math.max(3,scale*.14),0,Math.PI*2);ctx.fillStyle='#d7ff8b';ctx.fill();ctx.shadowBlur=0;
+  // Front Technic manipulator, yellow axle and two red claw jaws.
+  const arm=local(0,-.82),claw=local(0,-1.24);
+  isoBox(arm[0],arm[1],.22,.82,.12,'#9aa9a5','#536461','#73827e',.86,robot.a);
+  isoBox(claw[0],claw[1],.62,.18,.12,'#e5c84b','#8d7430','#b39642',.88,robot.a);
+  const jawL=local(-.27,-1.3),jawR=local(.27,-1.3);
+  isoBox(jawL[0],jawL[1],.12,.22,.22,'#cf4b3d','#812d2a','#a83d36',.84,robot.a);
+  isoBox(jawR[0],jawR[1],.12,.22,.22,'#cf4b3d','#812d2a','#a83d36',.84,robot.a);
+  if(carried){
+   const item=local(0,-1.52);drawCargo(selected,item[0],item[1]); 
+  }
+  const tag=project(robot.x,robot.z,1.95);ctx.fillStyle='#13251ee8';ctx.beginPath();ctx.roundRect(tag[0]-27,tag[1]-12,54,18,5);ctx.fill();ctx.fillStyle='#efffd9';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText('AETHER',tag[0],tag[1]);
+ }
+ function resizeMap(){
+  const w=innerWidth,h=innerHeight,dpr=Math.min(window.devicePixelRatio||1,2);
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+'px';canvas.style.height=h+'px';
+  bg.width=canvas.width;bg.height=canvas.height;
+  const reserved=w>760?370:16,availW=Math.max(240,w-reserved-26),availH=w>760?h-112:h*.44;
+  scale=Math.min(availW/(64*ISO_X),availH/(64*ISO_Y+4),20)*viewZoom;
+  cx=(w-reserved)/2+panX;cy=(w>760?h*.52:h*.29)+panY;
+  bgctx.setTransform(dpr,0,0,dpr,0,0);bgctx.clearRect(0,0,w,h);
+  ctx=bgctx;drawGround();ctx=canvas.getContext('2d');
+ }
+ function drawFrame(t){
+  if(!canvas||!canvas.isConnected)return;
+  const dpr=Math.min(window.devicePixelRatio||1,2),w=innerWidth,h=innerHeight;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);ctx.drawImage(bg,0,0,w,h);
+  const m=missions[selected],cargo=getCurrentItem(selected),goal=getGoal(selected);
+  // Mission selection ring and delivery beacon.
+  ellipse(m.pos[0],m.pos[1],1.38,1.18,.05,completed.has(selected)?'#74ab6b44':'#d9f98b20',selected===selected?'#d8ff91':'#79986b',selected===selected?Math.max(2,scale*.07):1);
+  if(!completed.has(selected)){
+   const gp=project(goal[0],goal[1],.12);ctx.shadowColor='#bdff76';ctx.shadowBlur=scale*.6;
+   ctx.beginPath();ctx.ellipse(gp[0],gp[1],.78*ISO_X*scale,.78*ISO_Y*scale,Math.PI/4,0,Math.PI*2);ctx.fillStyle='#a5ec6c35';ctx.fill();ctx.strokeStyle='#d2ff8b';ctx.lineWidth=Math.max(2,scale*.11);ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([]);ctx.shadowBlur=0;
+   const lp=project(goal[0],goal[1],.14);ctx.fillStyle='#efffd5';ctx.font='bold '+Math.max(9,scale*.47)+'px system-ui';ctx.textAlign='center';ctx.fillText('DELIVERY',lp[0],lp[1]-Math.max(10,scale*.65));
+  }
+  if(!completed.has(selected)&&!carried){
+   if(!pushOnly.has(selected)||!pushing)drawCargo(selected,cargo[0],cargo[1]);
+  }
+  if(carried){const pos=local(0,-1.52);drawCargo(selected,pos[0],pos[1])}
+  drawRobot();
+  const dt=last?Math.min((t-last)/1000,.04):0;last=t;
+  const turbo=el('turbo').checked?1.65:1;
+  const forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);
+  const turn=(keys.d||keys.arrowright||keys.e?1:0)-(keys.a||keys.arrowleft||keys.q?1:0);
+  robot.a+=turn*dt*2.15;
+  if(forward){
+   const nx=robot.x+Math.sin(robot.a)*forward*dt*5.2*turbo,nz=robot.z-Math.cos(robot.a)*forward*dt*5.2*turbo;
+   let blocked=nx<-16.4||nx>16.4||nz<-12.4||nz>12.4;
+   if(!blocked)for(const tree of trees){if(Math.hypot(nx-tree[0],nz-tree[1])<tree[2]+.42){blocked=true;break}}
+   if(!blocked){robot.x=nx;robot.z=nz}
+  }
+  if(pushing&&forward>0){
+   const item=getCurrentItem(selected),g=getGoal(selected),dx=g[0]-item[0],dz=g[1]-item[1],len=Math.hypot(dx,dz)||1;
+   const dirX=Math.sin(robot.a),dirZ=-Math.cos(robot.a),alignment=(dirX*dx+dirZ*dz)/len;
+   const close=Math.hypot(robot.x-item[0],robot.z-item[1])<2.05;
+   if(close&&alignment>.35){
+    pushProgress=Math.min(1,pushProgress+dt*.24*alignment);
+    if(pushProgress>=1)finishMission();
+   }
+  }
+  requestAnimationFrame(drawFrame);
+ }
+ function updateUI(){
+  const m=missions[selected],done=completed.has(selected),push=m.push===true;
+  el('missionTitle').textContent=String(selected+1).padStart(2,'0')+' · '+m.name;
+  el('missionText').textContent=done?'Миссия выполнена. Выбери следующую.':push?(pushing?'Толкай объект передним бампером в направлении светящейся зоны. Держи W.':m.desc+' Подъедь спереди и нажми F, чтобы включить режим толкания.'):carried?'Груз закреплён на захвате. Отвези его в светящуюся зону и нажми F для разгрузки.':m.desc+' Подъедь к объекту и нажми F.';
+  el('missionNum').textContent=String(selected+1).padStart(2,'0')+' / 12';
+  el('missionPoints').textContent=m.p+' TRAINING PTS · ГОТОВО '+completed.size+'/12';
+  el('complete').disabled=done;
+  el('complete').textContent=done?'✓ Выполнено':push?(pushing?'Отключить толкание (F)':'Включить толкание (F)'):(carried?'Доставить груз (F)':'Захватить груз (F)');
+  el('status').textContent=done?'Миссия завершена · '+completed.size+'/12':push?(pushing?'Режим толкания активен · '+Math.round(pushProgress*100)+'%':'Передний бампер · ожидание контакта'):carried?'Груз закреплён на роботе':'Робот на поле · готов к команде';
+  el('scoreValue').textContent=score;
+  const picker=el('missionPicker');
+  if(picker&&!picker.children.length){
+   picker.innerHTML=missions.map((m,i)=>'<button type="button" class="btn" data-mission="'+i+'">'+String(i+1).padStart(2,'0')+'</button>').join('');
+   picker.querySelectorAll('[data-mission]').forEach(b=>b.addEventListener('click',()=>choose(Number(b.dataset.mission))));
+  }
+  if(picker)picker.querySelectorAll('[data-mission]').forEach((b,i)=>{b.classList.toggle('selected',i===selected);b.classList.toggle('done',completed.has(i));b.disabled=completed.has(i)});
+ }
+ function choose(n){
+  const target=(n+12)%12;if((carried||pushing)&&target!==selected){notify('Сначала выполни текущую миссию');return}
+  selected=target;pushProgress=0;updateUI();
+ }
+ function finishMission(){
+  completed.add(selected);score+=missions[selected].p;carried=false;pushing=false;pushProgress=0;updateUI();notify('Миссия '+(selected+1)+' выполнена · +'+missions[selected].p+' pts');
+ }
+ function interact(){
+  const m=missions[selected];if(completed.has(selected))return;
+  if(m.push){
+   if(pushing){pushing=false;updateUI();notify('Режим толкания выключен');return}
+   const cargo=getCurrentItem(selected),d=Math.hypot(robot.x-cargo[0],robot.z-cargo[1]);
+   if(d>2.45){notify('Подведи передний бампер к механизму · '+d.toFixed(1)+' м');return}
+   pushing=true;updateUI();notify('Толкание включено · направляй робот к зелёной зоне');return;
+  }
+  if(!carried){
+   const cargo=getCargoStart(selected),d=Math.hypot(robot.x-cargo[0],robot.z-cargo[1]);
+   if(d>2.45){notify('Подъедь к грузу · '+d.toFixed(1)+' м');return}
+   carried=true;updateUI();notify('Груз захвачен манипулятором');return;
+  }
+  const goal=getGoal(selected),d=Math.hypot(robot.x-goal[0],robot.z-goal[1]);
+  if(d>2.45){notify('Подъедь к зелёной зоне · '+d.toFixed(1)+' м');return}
+  finishMission();
  }
  function setup(){
   if(started||window.__BIOGLOW_READY__)return;started=true;
-  const root=ui('scene');canvas=document.createElement('canvas');canvas.id='fallbackCanvas';canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:2;display:block';root.appendChild(canvas);ctx=canvas.getContext('2d');
-  ui('status').textContent='Резервный игровой режим · управление доступно';
-  ui('prev').onclick=()=>choose(selected-1);ui('next').onclick=()=>choose(selected+1);ui('complete').onclick=action;
-  ui('reset').onclick=()=>{robot={x:-10.1,z:6.7,a:0};carried=false;update();notify('Робот на базе')};
-  window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='f'&&!e.repeat){e.preventDefault();action();return}keys[k]=true;if(k.startsWith('arrow')||k===' ')e.preventDefault()});
+  const root=el('scene');canvas=document.createElement('canvas');canvas.id='fallbackCanvas';
+  canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:2;display:block;touch-action:none;cursor:grab';
+  root.appendChild(canvas);ctx=canvas.getContext('2d');bg=document.createElement('canvas');bgctx=bg.getContext('2d');
+  if(!ctx||!bgctx){el('missionText').textContent='Графический режим не поддерживается этим браузером.';return}
+  el('status').textContent='Изометрическое поле BIOGLOW · режим совместимости';
+  resizeMap();updateUI();
+  el('prev').onclick=()=>choose(selected-1);el('next').onclick=()=>choose(selected+1);el('complete').onclick=interact;
+  el('reset').onclick=()=>{
+   robot={x:-9.8,z:9.2,a:0};carried=false;pushing=false;pushProgress=0;updateUI();notify('Робот возвращён на стартовую платформу');
+  };
+  el('chassis').onclick=()=>el('buildInfo').textContent='Technic-шасси · 4 колеса · дифференциальный привод';
+  el('arm').onclick=()=>el('buildInfo').textContent='Передний манипулятор · выдвижная балка · подъёмный узел';
+  el('tool').onclick=()=>el('buildInfo').textContent='Захват · жёлтая ось и две подвижные губки';
+  el('addPart').onclick=()=>el('partCount').textContent='Деталей: 1 · тренировочная конфигурация';
+  el('clearParts').onclick=()=>el('partCount').textContent='Деталей: 0';
+  el('orbit').onclick=el('topview').onclick=el('cinema').onclick=()=>{viewZoom=1;panX=0;panY=0;resizeMap();notify('Обзор поля восстановлен')};
+  el('home').onclick=()=>location.href='https://github.com/winiin/FLL-BIOGLOW';
+  window.addEventListener('keydown',e=>{
+   const k=e.key.toLowerCase();
+   if(k==='f'&&!e.repeat){e.preventDefault();interact();return}
+   keys[k]=true;if(k.startsWith('arrow')||k===' ')e.preventDefault();
+  });
   window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-  const pad=ui('drivePad');
+  const pad=el('drivePad');
   pad.querySelectorAll('button').forEach(b=>{
    const k=b.dataset.drive;
-   const release=()=>{if(k==='stop'){keys={};return}keys[k]=false};
    b.addEventListener('pointerdown',e=>{e.preventDefault();if(k==='stop'){keys={};return}keys[k]=true});
+   const release=()=>{if(k==='stop'){keys={};return}keys[k]=false};
    ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,release));
   });
   window.addEventListener('blur',()=>keys={});
-  ui('chassis').onclick=()=>{ui('buildInfo').textContent='Шасси · 2 мотора · дифференциальный привод'};
-  ui('arm').onclick=()=>{ui('buildInfo').textContent='Манипулятор · подъёмная балка'};
-  ui('tool').onclick=()=>{ui('buildInfo').textContent='Захват · инструмент для переноса образцов'};
-  ui('addPart').onclick=()=>{ui('partCount').textContent='Деталей: 1 · резервный режим'};
-  ui('clearParts').onclick=()=>{ui('partCount').textContent='Деталей: 0'};
-  ui('orbit').onclick=ui('topview').onclick=ui('cinema').onclick=()=>notify('Камера фиксирована в резервном режиме');
-  ui('home').onclick=()=>location.href='https://github.com/winiin/FLL-BIOGLOW';
-  update();requestAnimationFrame(frame);
- }
- function frame(t){
-  if(!canvas||!canvas.isConnected)return;
-  const dpr=Math.min(devicePixelRatio||1,2),w=innerWidth,h=innerHeight;
-  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}
-  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
-  ctx.fillStyle='#91c8e8';ctx.fillRect(0,0,w,h);
-  const scale=Math.min((w-36)/42,(h-36)/34),cx=w/2,cy=h/2;
-  const sx=x=>cx+x*scale,sy=z=>cy-z*scale;
-  ctx.fillStyle='#8fae6b';ctx.fillRect(sx(-19),sy(15),38*scale,30*scale);
-  ctx.fillStyle='#b4c987';ctx.fillRect(sx(-14.5),sy(10.5),29*scale,21*scale);
-  ctx.strokeStyle='#7da36b';ctx.lineWidth=1;for(let x=-14;x<=14;x+=2){ctx.beginPath();ctx.moveTo(sx(x),sy(10));ctx.lineTo(sx(x),sy(-10));ctx.stroke()}
-  ctx.strokeStyle='#48aebc';ctx.lineWidth=3.6*scale;ctx.beginPath();ctx.moveTo(sx(-5),sy(-15));ctx.bezierCurveTo(sx(-2),sy(-7),sx(-4),sy(0),sx(-2),sy(15));ctx.stroke();
-  for(let i=0;i<24;i++){const x=-18+(i*7.31%36),z=-14+(i*11.7%28);if(Math.abs(x)<14&&Math.abs(z)<10)continue;ctx.fillStyle='#79563b';ctx.fillRect(sx(x)-2,sy(z)-2,4,4);ctx.fillStyle='#285637';ctx.beginPath();ctx.arc(sx(x),sy(z),Math.max(4,scale*.55),0,Math.PI*2);ctx.fill()}
-  ctx.fillStyle='#d0bd91';ctx.fillRect(sx(4),sy(-3),6*scale,4*scale);
-  ctx.fillStyle='#e8e9dc';ctx.fillRect(sx(4.2),sy(-3.2),5.6*scale,3.6*scale);
-  spots.forEach((p,i)=>{
-   const done=completed.has(i);ctx.fillStyle=done?'#526b54':'#66777b';ctx.fillRect(sx(p[0]-.9),sy(p[1]+.72),1.8*scale,1.45*scale);
-   ctx.fillStyle=done?'#a6c1a3':i===selected?'#e4fa86':'#d94b3e';ctx.beginPath();ctx.arc(sx(p[0]),sy(p[1]),Math.max(5,scale*.32),0,Math.PI*2);ctx.fill();
-   ctx.fillStyle='#fff';ctx.font='bold '+Math.max(9,scale*.35)+'px Arial';ctx.textAlign='center';ctx.fillText(String(i+1),sx(p[0]),sy(p[1])+.35*scale);
-   if(i===selected&&!done&&!carried){ctx.fillStyle='#b8e36a';ctx.beginPath();ctx.arc(sx(p[0]+.55),sy(p[1]+1.35),Math.max(4,scale*.18),0,Math.PI*2);ctx.fill()}
+  let moved=false;
+  canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,id:e.pointerId};moved=false;canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing'});
+  canvas.addEventListener('pointermove',e=>{
+   if(!drag)return;const dx=e.clientX-drag.lastX,dy=e.clientY-drag.lastY;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>4)moved=true;
+   if(moved){panX+=dx;panY+=dy;drag.lastX=e.clientX;drag.lastY=e.clientY;resizeMap()}
   });
-  if(!completed.has(selected)&&selected!==11){const g=goals[selected];ctx.strokeStyle='#baff65';ctx.lineWidth=3;ctx.beginPath();ctx.arc(sx(g[0]),sy(g[1]),Math.max(10,scale*.86),0,Math.PI*2);ctx.stroke();ctx.fillStyle='#d4f88a';ctx.font='bold 11px Arial';ctx.fillText('ДОСТАВКА',sx(g[0]),sy(g[1])-Math.max(13,scale));}
-  ctx.fillStyle='#c83f36';ctx.fillRect(sx(-14.6),sy(10.2),3.2*scale,1.3*scale);ctx.fillStyle='#fff';ctx.font='bold 10px Arial';ctx.fillText('BASE',sx(-13),sy(10.7));
-  ctx.save();ctx.translate(sx(robot.x),sy(robot.z));ctx.rotate(-robot.a);
-  ctx.fillStyle='#20282a';[[-.55,-.42],[.55,-.42],[-.55,.42],[.55,.42]].forEach(([x,y])=>ctx.fillRect(x*scale*.82,y*scale*.82,scale*.3,scale*.72));
-  ctx.fillStyle='#e8e9dc';ctx.fillRect(-.5*scale,-.68*scale,scale,1.36*scale);
-  ctx.fillStyle='#d94b3e';ctx.fillRect(-.34*scale,-.25*scale,.68*scale,.48*scale);
-  ctx.fillStyle='#9dff8d';ctx.beginPath();ctx.arc(0,0,Math.max(3,scale*.15),0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#87969a';ctx.fillRect(-.1*scale,-1.08*scale,.2*scale,.48*scale);
-  ctx.restore();
-  if(carried){ctx.fillStyle='#e1f5a1';ctx.fillRect(sx(robot.x)-scale*.25,sy(robot.z)-scale*1.4,scale*.5,scale*.3)}
-  const dt=last?Math.min((t-last)/1000,.04):0;last=t;
-  const turbo=ui('turbo').checked?3:1,forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),turn=(keys.a||keys.arrowleft?1:0)-(keys.d||keys.arrowright?1:0);
-  robot.a+=turn*dt*2.3;robot.x=Math.max(-17,Math.min(17,robot.x+Math.sin(robot.a)*forward*dt*5*turbo));robot.z=Math.max(-12,Math.min(12,robot.z+Math.cos(robot.a)*forward*dt*5*turbo));
-  requestAnimationFrame(frame);
+  canvas.addEventListener('pointerup',e=>{
+   if(drag&&!moved){
+    let best=-1,bestD=22;
+    missions.forEach((m,i)=>{const p=project(m.pos[0],m.pos[1],0),d=Math.hypot(e.clientX-p[0],e.clientY-p[1]);if(d<bestD){bestD=d;best=i}});
+    if(best>=0)choose(best);
+   }
+   drag=null;canvas.style.cursor='grab';
+  });
+  canvas.addEventListener('pointercancel',()=>{drag=null;canvas.style.cursor='grab'});
+  canvas.addEventListener('wheel',e=>{e.preventDefault();viewZoom=Math.max(.65,Math.min(1.7,viewZoom*(e.deltaY<0?1.08:.92)));resizeMap()},{passive:false});
+  canvas.addEventListener('dblclick',()=>{viewZoom=1;panX=0;panY=0;resizeMap()});
+  window.addEventListener('resize',resizeMap);
+  updateUI();requestAnimationFrame(drawFrame);
  }
- window.addEventListener('error',()=>{if(!window.__BIOGLOW_READY__)setTimeout(setup,800)},{once:true});
- window.addEventListener('unhandledrejection',()=>{if(!window.__BIOGLOW_READY__)setTimeout(setup,800)},{once:true});
- setTimeout(()=>{if(!window.__BIOGLOW_READY__)setup()},5000);
+ window.addEventListener('error',()=>{if(!window.__BIOGLOW_READY__)setTimeout(setup,700)},{once:true});
+ window.addEventListener('unhandledrejection',()=>{if(!window.__BIOGLOW_READY__)setTimeout(setup,700)},{once:true});
+ setTimeout(()=>{if(!window.__BIOGLOW_READY__)setup()},3500);
 })();
+
 </script>
 
 </body></html>
