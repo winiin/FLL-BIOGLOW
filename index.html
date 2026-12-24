@@ -24,7 +24,7 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script><script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
-const root=document.querySelector('#scene'),scene=new THREE.Scene();scene.background=new THREE.Color(0x91c8e8);scene.fog=new THREE.Fog(0x91c8e8,28,78);
+const root=document.querySelector('#scene'),scene=new THREE.Scene();scene.background=new THREE.Color(0x91c8e8);scene.fog=new THREE.Fog(0x91c8e8,28,78);const treeObstacles=[];
 const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,180);camera.position.set(17,19,23);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;root.appendChild(renderer.domElement);
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(-9.8,1,9.2);camera.position.set(2.5,14.5,22.5);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.48;controls.minDistance=5;controls.maxDistance=48;
@@ -34,7 +34,7 @@ const green=mat(0x527b40),darkGreen=mat(0x285637),lime=mat(0x9fcf52),soil=mat(0x
 function box(parent,x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 const floor=box(scene,0,-.32,0,38,.6,30,mat(0x8fae6b));floor.receiveShadow=true;
 const field=box(scene,0,.015,0,29,.12,21,mat(0xb4c987));field.receiveShadow=true;
-for(let i=0;i<22;i++){let x=(Math.random()-.5)*34,z=(Math.random()-.5)*27;if(Math.abs(x)<12&&Math.abs(z)<8)continue;let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,1.3,7),mat(0x79563b));trunk.position.set(x,.65,z);trunk.castShadow=true;scene.add(trunk);for(let j=0;j<3;j++){let crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.05-j*.12,1),j===0?darkGreen:green);crown.position.set(x+(Math.random()-.5)*.3,1.5+j*.38,z+(Math.random()-.5)*.3);crown.scale.set(1.1,.8,1);crown.castShadow=true;scene.add(crown)}}
+for(let i=0;i<22;i++){let x=(Math.random()-.5)*34,z=(Math.random()-.5)*27;if(Math.abs(x)<12&&Math.abs(z)<8)continue;treeObstacles.push({x,z,r:1.12});let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,1.3,7),mat(0x79563b));trunk.position.set(x,.65,z);trunk.castShadow=true;scene.add(trunk);for(let j=0;j<3;j++){let crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.05-j*.12,1),j===0?darkGreen:green);crown.position.set(x+(Math.random()-.5)*.3,1.5+j*.38,z+(Math.random()-.5)*.3);crown.scale.set(1.1,.8,1);crown.castShadow=true;scene.add(crown)}}
 const river=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape().moveTo(-7,-16).quadraticCurveTo(-2,-7,-4,0).quadraticCurveTo(-6,8,1,16).lineTo(4,16).quadraticCurveTo(-3,7,-1,0).quadraticCurveTo(1,-8,-4,-16).close()),water);river.rotation.x=-Math.PI/2;river.position.y=.1;river.receiveShadow=true;scene.add(river);
 for(let i=0;i<8;i++){let x=-12+i*3.4;box(scene,x,.18,10,2.6,.32,.55,sand)}
 // laboratory and research plots
@@ -89,7 +89,18 @@ for(let i=0;i<12;i++){
  goalZones.push(makeGoal(i));
 }
 
-let robotSpeed=0,angle=0,parts=0,selected=0,completed=new Set(),keys={},carriedMission=null,totalScore=0;function toast(s){let t=document.querySelector('#toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1900)}
+let robotSpeed=0,angle=0,parts=0,selected=0,completed=new Set(),keys={},carriedMission=null,totalScore=0;
+const robotRadius=.48;
+const solidBoxes3D=[{x:7,z:-5,hx:3.05,hz:2.05},{x:-10,z:-5,hx:.68,hz:1.05},{x:-8.5,z:-5,hx:.68,hz:1.05},{x:-7,z:-5,hx:.68,hz:1.05},{x:-5.5,z:-5,hx:.68,hz:1.05},{x:-13,z:9.2,hx:1.6,hz:1.3}];
+function circleBoxHit(x,z,b,r){const dx=Math.max(Math.abs(x-b.x)-b.hx,0),dz=Math.max(Math.abs(z-b.z)-b.hz,0);return dx*dx+dz*dz<r*r}
+function blocked3D(x,z){
+ if(x<-14+robotRadius||x>14-robotRadius||z<-10+robotRadius||z>10-robotRadius)return true;
+ for(const t of treeObstacles)if(Math.hypot(x-t.x,z-t.z)<t.r+robotRadius)return true;
+ for(const st of stations)if(Math.hypot(x-st.x,z-st.z)<.78+robotRadius)return true;
+ for(const b of solidBoxes3D)if(circleBoxHit(x,z,b,robotRadius))return true;
+ return false;
+}
+function toast(s){let t=document.querySelector('#toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1900)}
 function updateMissionUI(){
  const done=completed.has(selected),isFinal=selected===11,carrying=carriedMission===selected;
  document.querySelector('#missionTitle').textContent=String(selected+1).padStart(2,'0')+' · '+missionNames[selected];
@@ -164,9 +175,15 @@ addEventListener('blur',()=>{Object.keys(keys).forEach(k=>keys[k]=false);drivePa
 // Keep the robot movement smooth; grid snapping made it stutter while driving.
 
 const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);if(document.querySelector('#slow').checked)dt*=.25;let turbo=document.querySelector('#turbo').checked?3:1;let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),turn=(keys.a||keys.arrowleft?1:0)-(keys.d||keys.arrowright?1:0);if(keys.q)turn=1;if(keys.e)turn=-1;if(keys[' '])forward=0;robot.rotation.y+=turn*dt*2.3;let speed=forward*dt*5*turbo;
- let nx=THREE.MathUtils.clamp(robot.position.x+Math.sin(robot.rotation.y)*speed,-17,17),nz=THREE.MathUtils.clamp(robot.position.z+Math.cos(robot.rotation.y)*speed,-12,12);
- let blocked=false;if(!document.querySelector('#ghost').checked){for(const st of stations){if(Math.hypot(nx-st.x,nz-st.z)<.82){blocked=true;break}}}
- if(!blocked){robot.position.x=nx;robot.position.z=nz}controls.update();renderer.render(scene,camera)}
+ let nx=robot.position.x+Math.sin(robot.rotation.y)*speed,nz=robot.position.z+Math.cos(robot.rotation.y)*speed;
+ if(document.querySelector('#ghost').checked){robot.position.x=THREE.MathUtils.clamp(nx,-17,17);robot.position.z=THREE.MathUtils.clamp(nz,-12,12)}
+ else{
+  const hitFull=blocked3D(nx,nz),hitX=blocked3D(nx,robot.position.z),hitZ=blocked3D(robot.position.x,nz);
+  if(!hitFull){robot.position.x=nx;robot.position.z=nz}
+  else if(!hitX&&!hitZ){if(Math.abs(nx-robot.position.x)>Math.abs(nz-robot.position.z))robot.position.x=nx;else robot.position.z=nz}
+  else{if(!hitX)robot.position.x=nx;if(!hitZ)robot.position.z=nz}
+ }
+ controls.update();renderer.render(scene,camera)}
 animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});choose(0);
 window.__BIOGLOW_READY__=true;const emergency=document.querySelector('#fallbackCanvas');if(emergency)emergency.style.display='none';
 </script>
@@ -426,6 +443,26 @@ window.__BIOGLOW_READY__=true;const emergency=document.querySelector('#fallbackC
   else {isoBox(x,z,.62,.54,.34,['#d0b64c','#8b704d','#8cc46c','#d0b64c','#d7bd4c','#b3c3aa','#88b76a','#d6a6cf'][i%8],'#5c6d51','#78845f',.08)}
   const p=project(x,z,.55);ctx.strokeStyle='#e8f8b7';ctx.lineWidth=Math.max(1,scale*.045);ctx.beginPath();ctx.arc(p[0],p[1],Math.max(2.5,scale*.13),0,Math.PI*2);ctx.stroke();
  }
+ const ROBOT_RADIUS=.46;
+ const structureBlocks=[
+  {x:8,z:.3,hx:1.18,hz:1.02},{x:11.4,z:.3,hx:1.18,hz:1.02},
+  {x:8,z:3.6,hx:1.18,hz:1.02},{x:11.4,z:3.6,hx:1.18,hz:1.02},
+  {x:7,z:-5,hx:3.05,hz:2.05},
+  {x:-10,z:-5,hx:.7,hz:1.08},{x:-8.55,z:-5,hx:.7,hz:1.08},
+  {x:-7.1,z:-5,hx:.7,hz:1.08},{x:-5.65,z:-5,hx:.7,hz:1.08},
+  {x:-13,z:9.2,hx:1.6,hz:1.3}
+ ];
+ function circleRectHit(x,z,b,r){
+  const dx=Math.max(Math.abs(x-b.x)-b.hx,0),dz=Math.max(Math.abs(z-b.z)-b.hz,0);
+  return dx*dx+dz*dz<r*r;
+ }
+ function blockedAt(x,z){
+  if(x<-14.5+ROBOT_RADIUS||x>14.5-ROBOT_RADIUS||z<-10.5+ROBOT_RADIUS||z>10.5-ROBOT_RADIUS)return true;
+  for(const tree of trees)if(Math.hypot(x-tree[0],z-tree[1])<tree[2]+ROBOT_RADIUS)return true;
+  for(const m of missions)if(Math.hypot(x-m.pos[0],z-m.pos[1])<.78+ROBOT_RADIUS)return true;
+  for(const b of structureBlocks)if(circleRectHit(x,z,b,ROBOT_RADIUS))return true;
+  return false;
+ }
  function local(dx,dz){return [robot.x+dx*Math.cos(robot.a)+dz*Math.sin(robot.a),robot.z-dx*Math.sin(robot.a)+dz*Math.cos(robot.a)]}
  function drawOrientedBox(cx0,cz0,w,d,h,top,sideA,sideB,y=0){
   const pts=[local(-w/2,-d/2),local(w/2,-d/2),local(w/2,d/2),local(-w/2,d/2)];
@@ -487,11 +524,15 @@ window.__BIOGLOW_READY__=true;const emergency=document.querySelector('#fallbackC
   const turn=(keys.d||keys.arrowright||keys.e?1:0)-(keys.a||keys.arrowleft||keys.q?1:0);
   robot.a+=turn*dt*2.15;
   if(forward){
-   const driveSpeed=pushing?1.45:5.2;
-   const nx=robot.x+Math.sin(robot.a)*forward*dt*driveSpeed*turbo,nz=robot.z-Math.cos(robot.a)*forward*dt*driveSpeed*turbo;
-   let blocked=nx<-16.4||nx>16.4||nz<-12.4||nz>12.4;
-   if(!blocked)for(const tree of trees){if(Math.hypot(nx-tree[0],nz-tree[1])<tree[2]+.42){blocked=true;break}}
-   if(!blocked){robot.x=nx;robot.z=nz}
+   const driveSpeed=pushing?1.45:5.2,dx=Math.sin(robot.a)*forward*dt*driveSpeed*turbo,dz=-Math.cos(robot.a)*forward*dt*driveSpeed*turbo;
+   const steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.12)),sx=dx/steps,sz=dz/steps;
+   for(let step=0;step<steps;step++){
+    const nx=robot.x+sx,nz=robot.z+sz;
+    if(!blockedAt(nx,nz)){robot.x=nx;robot.z=nz;continue}
+    const canX=!blockedAt(nx,robot.z),canZ=!blockedAt(robot.x,nz);
+    if(canX)robot.x=nx;if(canZ)robot.z=nz;
+    if(!canX&&!canZ)break;
+   }
   }
   if(pushing&&forward>0){
    const item=getCurrentItem(selected),g=getGoal(selected),dx=g[0]-item[0],dz=g[1]-item[1],len=Math.hypot(dx,dz)||1;
