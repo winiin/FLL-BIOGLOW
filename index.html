@@ -531,8 +531,10 @@ window.__BIOGLOW_READY__=true;const emergency=document.querySelector('#fallbackC
     const nx=robot.x+sx,nz=robot.z+sz;
     if(!blockedAt(nx,nz)){robot.x=nx;robot.z=nz;continue}
     const canX=!blockedAt(nx,robot.z),canZ=!blockedAt(robot.x,nz);
-    if(canX)robot.x=nx;if(canZ)robot.z=nz;
-    if(!canX&&!canZ)break;
+    if(canX&&canZ){if(Math.abs(sx)>=Math.abs(sz))robot.x=nx;else robot.z=nz}
+    else if(canX)robot.x=nx;
+    else if(canZ)robot.z=nz;
+    else break;
    }
   }
   if(pushing&&forward>0){
